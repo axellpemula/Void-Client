@@ -1,0 +1,36 @@
+{
+	"required": true,
+	"package": "com.axell.voidclient.mixin",
+	"compatibilityLevel": "${java}",
+	"mixins": [
+		"AbstractFurnaceBlockEntityMixin",
+		"AdaptationCombatMixin",
+		"AdaptationFireMixin",
+		"AutoCriticalMixin",
+		"CampfireBlockEntityMixin",
+		"CreeperEntityMixin",
+		"ExplosionMixin",
+		"HopperBlockEntityMixin",
+		"HungerManagerAccessor",
+		"LevelInfoAccessor",
+		"LevelPropertiesAccessor",
+		"MerchantEntityAccessor",
+		"MerchantScreenHandlerAccessor",
+		"ProjectileSilentAimMixin",
+		"RbdItemEntityMixin",
+		"RbdServerLevelMixin",
+		"RbdServerPlayerMixin",
+		"ServerPlayerInteractionManagerMixin",
+		"ShapedRecipeAccessor",
+		"ShapelessRecipeAccessor",
+		"ShadowMobMixin",
+		"TimeStopDamageMixin",
+		"TradeOfferAccessor",
+		"VillagerEntityAccessor",
+		"WeaponDamageMixin",
+		"WorldMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
