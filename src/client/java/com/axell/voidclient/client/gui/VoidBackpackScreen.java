@@ -112,6 +112,7 @@ public class VoidBackpackScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+		int rawMouseX = mouseX, rawMouseY = mouseY;
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 		this.clickZones.clear();
 		this.hoveredTooltipStack = ItemStack.EMPTY;
@@ -120,6 +121,11 @@ public class VoidBackpackScreen extends Screen {
 		if (CrimsonTheme.getActiveThemeIndex() != s.uiTheme) {
 			CrimsonTheme.applyTheme(s.uiTheme);
 		}
+
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
 
 		try {
 			CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
@@ -179,12 +185,14 @@ public class VoidBackpackScreen extends Screen {
 			renderLeftBackpackPane(ctx, s, mouseX, mouseY, delta);
 			renderRightPlayerPane(ctx, s, mouseX, mouseY);
 
-			if (!this.hoveredTooltipStack.isEmpty()) {
-				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
-			}
 			renderToastBanner(ctx, s);
 		} catch (Throwable t) {
 			VoidMod.LOGGER.error("Error rendering VoidBackpackScreen", t);
+		} finally {
+			GlobalMenuScale.pop(ctx);
+		}
+		if (!this.hoveredTooltipStack.isEmpty()) {
+			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 		}
 	}
 
@@ -528,16 +536,25 @@ public class VoidBackpackScreen extends Screen {
 	}
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		super.mouseMoved(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale),
+				GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		double mx = click.x();
-		double my = click.y();
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		double mx = menuClick.x();
+		double my = menuClick.y();
 		int btn = click.button();
 
 		if (this.searchInput != null) {
 			boolean insideSearch = inRect(mx, my, this.searchInput.getX() - 12, this.searchInput.getY() - 3,
 					this.searchInput.getWidth() + 16, 15);
 			this.searchInput.setFocused(insideSearch);
-			if (insideSearch && this.searchInput.mouseClicked(click, doubled)) {
+			if (insideSearch && this.searchInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 		}
@@ -553,7 +570,29 @@ public class VoidBackpackScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent click) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		return super.mouseReleased(GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale));
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
+		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
 	}
 
 	@Override

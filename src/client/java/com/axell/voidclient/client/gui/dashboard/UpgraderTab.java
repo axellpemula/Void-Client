@@ -555,7 +555,6 @@ final class UpgraderTab extends DashboardTab {
 		boolean goldenPitySpin = s.upgraderStartedWithFullPity;
 
 		// 1. Clean Translucent Backdrop Dim + Sleek Rounded Void Client Modal Panel
-		ctx.fill(0, 0, dash.width, dash.height, 0x92040308);
 		CrimsonTheme.drawPanel(ctx, stageX, stageY, stageW, stageH);
 
 		int accentBorder = spinning

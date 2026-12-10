@@ -137,6 +137,15 @@ final class InfoTab extends DashboardTab {
 		ctx.drawString(textRenderer, trimToWidth(repoLine, w - 50), infoX, y + 35, CrimsonTheme.TEXT_MUTED);
 		y += heroH + 6;
 
+		CrimsonTheme.drawSectionHeader(ctx, textRenderer, x, y, w,
+				infoLangIndonesian ? "SKALA MENU GLOBAL" : "GLOBAL MENU SCALE");
+		y += 15;
+		int menuScalePercent = GlobalMenuScale.percent();
+		y = drawSliderCard(ctx, "global_menu_scale", x, y, w,
+				infoLangIndonesian ? "Semua menu Void" : "All custom menus",
+				menuScalePercent + "%", menuScalePercent, GlobalMenuScale.MIN_PERCENT, GlobalMenuScale.MAX_PERCENT,
+				clipTop, clipBot, mx, my, GlobalMenuScale::previewPercent, GlobalMenuScale::setPercent);
+
 		// 2. Live Keybinds Reference Grid (Reflects actual player-configured Controls!)
 		CrimsonTheme.drawSectionHeader(ctx, textRenderer, x, y, w,
 				infoLangIndonesian ? "KEYBIND AKTIF" : "KEYBINDS");

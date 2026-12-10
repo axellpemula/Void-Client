@@ -159,6 +159,7 @@ public class BuilderWandScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+		int rawMouseX = mouseX, rawMouseY = mouseY;
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 		this.clickZones.clear();
 		this.hoveredTooltipStack = ItemStack.EMPTY;
@@ -183,6 +184,11 @@ public class BuilderWandScreen extends Screen {
 		}
 		updateSearchVisibility();
 
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+
 		try {
 			if (s.builderInspectMode) {
 				renderInspectBarMode(ctx, s, mouseX, mouseY);
@@ -191,13 +197,14 @@ public class BuilderWandScreen extends Screen {
 			}
 
 			renderFullStudioMode(ctx, s, mouseX, mouseY, delta);
-
-			if (!this.hoveredTooltipStack.isEmpty()) {
-				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
-			}
 			renderToastBanner(ctx, s);
 		} catch (Throwable t) {
 			VoidMod.LOGGER.error("Error rendering BuilderWandScreen", t);
+		} finally {
+			GlobalMenuScale.pop(ctx);
+		}
+		if (!this.hoveredTooltipStack.isEmpty()) {
+			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 		}
 	}
 
@@ -987,15 +994,24 @@ public class BuilderWandScreen extends Screen {
 	// ==================== INPUT EVENTS ====================
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		super.mouseMoved(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale),
+				GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		double mx = click.x();
-		double my = click.y();
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		double mx = menuClick.x();
+		double my = menuClick.y();
 
 		if (this.searchInput != null && this.searchInput.isVisible()) {
 			boolean insideSearch = inRect(mx, my, this.searchInput.getX() - 12, this.searchInput.getY() - 5,
 					this.searchInput.getWidth() + 20, 18);
 			this.searchInput.setFocused(insideSearch);
-			if (insideSearch && this.searchInput.mouseClicked(click, doubled)) {
+			if (insideSearch && this.searchInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 		}
@@ -1015,29 +1031,37 @@ public class BuilderWandScreen extends Screen {
 				return true;
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
 	}
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.draggingTurntable) {
-			this.turntableYaw = (this.turntableYaw + (float) deltaX * 0.025F) % Mth.TWO_PI;
+			this.turntableYaw = (this.turntableYaw + (float) GlobalMenuScale.toMenuDelta(deltaX, menuScale) * 0.025F) % Mth.TWO_PI;
 			return true;
 		}
-		return super.mouseDragged(click, deltaX, deltaY);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.draggingTurntable) {
 			this.draggingTurntable = false;
 			return true;
 		}
-		return super.mouseReleased(click);
+		return super.mouseReleased(menuClick);
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
 		if (ClientStateSnapshot.INSTANCE.builderInspectMode) {
 			return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
 		}

@@ -160,6 +160,8 @@ Semua fitur di bagian ini adalah **fitur asli Void Client**. Modul yang diambil 
 - **Sidebar kategori** tanpa ikon: Search, Favorites, Combat, Player, Movement, Render, World, Misc. Fitur Void dan modul
   digabung per kategori; tiap modul punya toggle, favorit, bind, dan halaman settings. Tab **Info** merangkum semua fitur.
 - **5 tema**: Crimson Obsidian, Witch's Amethyst, Cyber Emerald, Solar Gold, Arctic Sapphire.
+- **Skala Menu Global** (75–125%, bawaan 100%) mengatur Dashboard, Void Backpack, Builder Studio, dan Blueprint Scanner
+  secara bersamaan. Terpisah dari GUI Scale Minecraft dan tersimpan di `config/void_client/menu_scale.json`.
 - Teks dashboard tersedia dalam **Bahasa Indonesia & English**. Nama item dan keybind diterjemahkan ke 29 bahasa.
 - **Quick Radial Wheel** (`R`): menu roda transparan berisi pintasan ke fitur utama.
 
@@ -190,7 +192,9 @@ lewat **keybind asli** (WASD, lompat, klik kiri/kanan, tombol 1–9, `E`) dan **
 
 - Mengetahui lokasi bijih di chunk yang sudah termuat, lalu mencari rute (A*): lewat gua bila ada, menggali bila perlu.
 - Menghindari lava, air, dan lubang. Mencari rute dibagi beberapa tick dengan batas waktu supaya FPS tidak drop.
-- Pilihan bijih: klik sekali = **ON**, klik lagi = **★ Prioritas**, klik lagi = **OFF**. Radius dan batas Y bisa diatur.
+- Pilihan bijih: klik sekali = **ON**, klik lagi = **★ Prioritas**, klik lagi = **OFF**. Ore ★ dipilih sebelum ore biasa;
+  di tier yang sama AI memilih ore yang bisa langsung ditambang atau punya jalur terbuka sebelum target yang perlu digali.
+  Radius dan batas Y bisa diatur.
 - Kamera bebas: F5 tetap jalan. Gerak kamera punya akselerasi dan pengereman (maks ±180°/detik) dan tidak berputar-putar.
 - **Jalan mulus (`PathFollower`):** rute A* diikuti seperti pemain asli, tidak lagi blok per blok.
   - *String pulling*: AI berjalan lurus ke sel terjauh di rute yang bisa dicapai dengan garis lurus, jadi rute zig-zag jadi diagonal.
@@ -204,8 +208,8 @@ lewat **keybind asli** (WASD, lompat, klik kiri/kanan, tombol 1–9, `E`) dan **
   Contohnya, bijih di bawah langkan tidak lagi "ditambang" lewat atasnya yang tertutup.
 - **Pilihan target sadar biaya (`approachCost`):** skor = jarak horizontal + biaya naik/turun + waktu gali blok yang menghalangi
   garis lurus ke bijih (blok terbuka memberi diskon). Bijih terkubur yang dekat tidak lagi menang hanya karena jarak.
-- **Selesaikan satu urat:** setiap bijih yang dikenal dalam radius 6 blok memberi bonus skor, jadi AI menghabiskan satu
-  urat / deretan bijih dulu sebelum berpindah tempat.
+- **Selesaikan satu urat:** bijih yang dikenal dalam radius 6 blok memberi bonus skor (maksimum 4 tetangga), jadi AI menghabiskan satu
+  urat / deretan bijih dulu tanpa membiarkan bonus cluster mengalahkan prioritas.
 - **Scan lengkap dulu:** target hanya dipilih setelah satu putaran penuh scanner — tidak lagi memilih dari setengah peta
   (dulu bijih terkubur kadang menang karena vein di sebelahnya belum ter-scan).
 - **Berhenti saat sudah terjangkau:** kalau bijih terlihat lurus dari posisi kaki dan masih dalam jangkauan blok (~4 blok),

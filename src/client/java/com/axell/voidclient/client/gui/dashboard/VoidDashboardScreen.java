@@ -481,6 +481,7 @@ public class VoidDashboardScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+		int rawMouseX = mouseX, rawMouseY = mouseY;
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 		this.clickZones.clear();
 		this.sliderZones.clear();
@@ -504,13 +505,29 @@ public class VoidDashboardScreen extends Screen {
 		}
 
 		if (s.upgraderModalOpen) {
-			// Pure distraction-free full-screen Ritual Sanctuary (no background panel clutter or bag-grid spoilers!)
-			upgraderTab.renderRitualGachaModal(ctx, s, mouseX, mouseY);
+			// Keep the full-screen dim layer fixed while scaling the centered ritual panel and its controls.
+			ctx.fill(0, 0, this.width, this.height, 0x92040308);
+			int ritualW = Math.min(368, Math.max(288, this.width - 24));
+			int ritualH = Math.min(224, Math.max(198, this.height - 16));
+			float ritualScale = GlobalMenuScale.fit(this.width, this.height, ritualW, ritualH);
+			GlobalMenuScale.push(ctx, this.width, this.height, ritualScale);
+			int ritualMouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, ritualScale));
+			int ritualMouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, ritualScale));
+			try {
+				upgraderTab.renderRitualGachaModal(ctx, s, ritualMouseX, ritualMouseY);
+			} finally {
+				GlobalMenuScale.pop(ctx);
+			}
 			if (!this.hoveredTooltipStack.isEmpty()) {
-				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
+				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 			}
 			return;
 		}
+
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
 
 		CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
@@ -714,11 +731,13 @@ public class VoidDashboardScreen extends Screen {
 			ctx.drawString(this.font, trimToWidth(s.toastText, tw2 - 14), tx + 7, ty + 5, CrimsonTheme.TEXT_PRIMARY);
 		}
 
-		// 6. Held Item or Swatch Hover Tooltip
+		GlobalMenuScale.pop(ctx);
+
+		// Tooltips use physical GUI coordinates; the menu itself uses the scaled virtual coordinates above.
 		if (!this.hoveredTooltipStack.isEmpty()) {
-			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
+			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 		} else if (!this.hoveredCustomTip.isEmpty()) {
-			ctx.setTooltipForNextFrame(this.font, Component.literal(this.hoveredCustomTip), mouseX, mouseY);
+			ctx.setTooltipForNextFrame(this.font, Component.literal(this.hoveredCustomTip), rawMouseX, rawMouseY);
 		}
 	}
 
@@ -937,12 +956,27 @@ public class VoidDashboardScreen extends Screen {
 	}
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		if (!ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
+			float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+			mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+			mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
+		}
+		super.mouseMoved(mouseX, mouseY);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		double mouseX = click.x();
 		double mouseY = click.y();
 		int button = click.button();
 		ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
 		if (s.upgraderModalOpen) {
+			int ritualW = Math.min(368, Math.max(288, this.width - 24));
+			int ritualH = Math.min(224, Math.max(198, this.height - 16));
+			float ritualScale = GlobalMenuScale.fit(this.width, this.height, ritualW, ritualH);
+			mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, ritualScale);
+			mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, ritualScale);
 			if (this.primaryInput != null) {
 				this.primaryInput.setFocused(false);
 			}
@@ -958,11 +992,9 @@ public class VoidDashboardScreen extends Screen {
 					}
 				}
 				if (!spinning && (now - s.upgraderRevealStartMs) >= 300L) {
-					int stageW = Math.min(336, this.width - 20);
-					int stageH = Math.min(244, this.height - 14);
-					int stageX = (this.width - stageW) / 2;
-					int stageY = (this.height - stageH) / 2;
-					if (!inRect(mouseX, mouseY, stageX, stageY, stageW, stageH)) {
+					int stageX = (this.width - ritualW) / 2;
+					int stageY = (this.height - ritualH) / 2;
+					if (!inRect(mouseX, mouseY, stageX, stageY, ritualW, ritualH)) {
 						playClickSound(0.95F);
 						UpgraderTab.closeRitualModal(s);
 					}
@@ -974,6 +1006,11 @@ public class VoidDashboardScreen extends Screen {
 			return true;
 		}
 
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		mouseX = menuClick.x();
+		mouseY = menuClick.y();
+
 		if (this.bindingTarget != null) {
 			// middle / side buttons can be bound; left or right click cancels
 			if (button > 1 && this.bindingTarget.canBindTo(false, button, 0)) {
@@ -984,7 +1021,7 @@ public class VoidDashboardScreen extends Screen {
 		}
 
 		if (this.editingString != null) {
-			if (this.stringInput.mouseClicked(click, doubled)) {
+			if (this.stringInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 			commitStringEdit();
@@ -992,7 +1029,7 @@ public class VoidDashboardScreen extends Screen {
 
 		int nsX = panelX + 6, nsY = panelY + headerH + 6;
 		if (inRect(mouseX, mouseY, nsX, nsY, sidebarW - 10, 18)) {
-			this.navSearchInput.mouseClicked(click, doubled);
+			this.navSearchInput.mouseClicked(menuClick, doubled);
 			this.navSearchInput.setFocused(true);
 			this.setFocused(this.navSearchInput);
 			if (this.primaryInput != null) this.primaryInput.setFocused(false);
@@ -1004,7 +1041,7 @@ public class VoidDashboardScreen extends Screen {
 			int ibX = panelX + sidebarW + 10;
 			int ibY = panelY + headerH + 7;
 			int ibW = (panelW - sidebarW - dockW - 4) - 18;
-			if (this.primaryInput.mouseClicked(click, doubled)) {
+			if (this.primaryInput.mouseClicked(menuClick, doubled)) {
 				this.setFocused(this.primaryInput);
 				return true;
 			}
@@ -1035,7 +1072,7 @@ public class VoidDashboardScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
 	}
 
 	@Override
@@ -1043,23 +1080,31 @@ public class VoidDashboardScreen extends Screen {
 		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
 			return true;
 		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.activeSlider != null) {
-			this.pendingSliderValue = this.activeSlider.valueAt(click.x());
+			this.pendingSliderValue = this.activeSlider.valueAt(menuClick.x());
 			this.activeSlider.onPreview().accept(this.pendingSliderValue);
 			return true;
 		}
-		return super.mouseDragged(click, deltaX, deltaY);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
+			return true;
+		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.activeSlider != null) {
 			SliderZone finished = this.activeSlider;
 			this.activeSlider = null;
 			finished.onRelease().accept(this.pendingSliderValue);
 			return true;
 		}
-		return super.mouseReleased(click);
+		return super.mouseReleased(menuClick);
 	}
 
 	@Override
@@ -1067,6 +1112,9 @@ public class VoidDashboardScreen extends Screen {
 		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
 			return true;
 		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
 		double step = verticalAmount * 24.0;
 		if (inRect(mouseX, mouseY, panelX, panelY + headerH, sidebarW, panelH - headerH)) {
 			this.targetSidebarScroll = Math.max(0.0, Math.min(this.maxSidebarScroll, this.targetSidebarScroll - step));

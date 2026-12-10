@@ -116,6 +116,11 @@ public class BlueprintScannerScreen extends Screen {
 			CrimsonTheme.applyTheme(s.uiTheme);
 		}
 
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+
 		try {
 			CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
@@ -176,6 +181,8 @@ public class BlueprintScannerScreen extends Screen {
 			renderToastBanner(ctx, s);
 		} catch (Throwable t) {
 			VoidMod.LOGGER.error("Error rendering BlueprintScannerScreen", t);
+		} finally {
+			GlobalMenuScale.pop(ctx);
 		}
 	}
 
@@ -422,15 +429,24 @@ public class BlueprintScannerScreen extends Screen {
 	}
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		super.mouseMoved(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale),
+				GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		double mx = click.x();
-		double my = click.y();
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		double mx = menuClick.x();
+		double my = menuClick.y();
 
 		if (this.nameInput != null) {
 			boolean inside = inRect(mx, my, this.nameInput.getX() - 14, this.nameInput.getY() - 5,
 					this.nameInput.getWidth() + 20, 18);
 			this.nameInput.setFocused(inside);
-			if (inside && this.nameInput.mouseClicked(click, doubled)) {
+			if (inside && this.nameInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 		}
@@ -446,11 +462,28 @@ public class BlueprintScannerScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent click) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		return super.mouseReleased(GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale));
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
 		if (inRect(mouseX, mouseY, panelX + leftW, panelY + headerH, panelW - leftW, panelH - headerH)) {
 			this.targetListScroll = Math.max(0.0, Math.min(this.maxListScroll, this.targetListScroll - verticalAmount * 24.0));
 			return true;

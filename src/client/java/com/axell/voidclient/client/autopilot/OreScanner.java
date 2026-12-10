@@ -27,6 +27,8 @@ final class OreScanner {
 	private final List<long[]> order = new ArrayList<>();
 	private int cursor = 0;
 	private int builtRadiusChunks = -1;
+	private int passCenterX = Integer.MIN_VALUE;
+	private int passCenterZ = Integer.MIN_VALUE;
 	private int lastMask = -1;
 	private int lastMinY = Integer.MIN_VALUE;
 	private int lastMaxY = Integer.MIN_VALUE;
@@ -37,16 +39,20 @@ final class OreScanner {
 		order.clear();
 		cursor = 0;
 		builtRadiusChunks = -1;
+		passCenterX = Integer.MIN_VALUE;
+		passCenterZ = Integer.MIN_VALUE;
 		lastMask = -1;
 		fullPasses = 0;
 	}
 
-	/** True once every chunk in range has been scanned at least once since the last settings change. */
+	/** True once every chunk in the current search area has been scanned at least once. */
 	boolean hasFullPass() {
 		return fullPasses > 0;
 	}
 
 	void tick(ClientLevel world, BlockPos center, int radius, int mask, int minY, int maxY) {
+		int ccx = center.getX() >> 4;
+		int ccz = center.getZ() >> 4;
 		int rc = Math.max(1, (radius + 15) >> 4);
 		if (rc != builtRadiusChunks) {
 			buildSpiral(rc);
@@ -62,8 +68,14 @@ final class OreScanner {
 		if (mask == 0) {
 			return;
 		}
-		int ccx = center.getX() >> 4;
-		int ccz = center.getZ() >> 4;
+		// The offsets in order[] are relative to one centre. If the player crossed a chunk while
+		// scanning, continuing the cursor would mix two areas and could report a false full pass.
+		if (ccx != passCenterX || ccz != passCenterZ) {
+			passCenterX = ccx;
+			passCenterZ = ccz;
+			cursor = 0;
+			fullPasses = 0;
+		}
 		long deadline = System.nanoTime() + 1_200_000L; // ≤ ~1.2 ms per tick (at least one chunk)
 		for (int n = 0; n < CHUNKS_PER_TICK && !order.isEmpty() && (n == 0 || System.nanoTime() < deadline); n++) {
 			long[] off = order.get(cursor);
@@ -94,6 +106,7 @@ final class OreScanner {
 		order.sort((a, b) -> Long.compare(a[2], b[2]));
 		builtRadiusChunks = rc;
 		cursor = 0;
+		fullPasses = 0;
 	}
 
 	private void scanChunk(ClientLevel world, int cx, int cz, int mask, int minY, int maxY) {
