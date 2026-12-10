@@ -28,7 +28,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.CharacterEvent;
@@ -113,11 +112,11 @@ public class VoidDashboardScreen extends Screen {
 	SliderZone activeSlider = null;
 	int pendingSliderValue = 0;
 
-	EditBox primaryInput;
+	VoidTextInput primaryInput;
 	String searchQuery = "";
 
 	// sidebar search (all categories) and the category list / module settings
-	EditBox navSearchInput;
+	VoidTextInput navSearchInput;
 	String navQuery = "";
 	/** true = a Void page is open, false = the category list is shown. Kept while the game runs. */
 	static boolean pageOpen = false;
@@ -132,7 +131,7 @@ public class VoidDashboardScreen extends Screen {
 	KeybindSetting bindingSetting;
 
 	// inline text editing of a StringSetting
-	EditBox stringInput;
+	VoidTextInput stringInput;
 	/** Setting edited through stringInput (StringSetting, or any setting that parses text, e.g. BlockPosSetting). */
 	Setting<?> editingString;
 
@@ -226,18 +225,18 @@ public class VoidDashboardScreen extends Screen {
 		int inputY = panelY + headerH + 12;
 		int inputW = Math.max(80, centerW - 38);
 
-		this.primaryInput = new EditBox(this.font, inputX, inputY, inputW, 12, Component.literal("Input"));
+		this.primaryInput = new VoidTextInput(this.font, inputX, inputY, inputW, 12, Component.literal("Input"));
 		this.primaryInput.setMaxLength(160);
 		this.primaryInput.setBordered(false);
-		this.primaryInput.setTextColor(0xFFFFFFFF);
+		this.primaryInput.setUiTextColor(0xFFFFFFFF);
 		this.addWidget(this.primaryInput);
 
 		DashboardPrefs.load();
-		this.navSearchInput = new EditBox(this.font, panelX + 18, panelY + headerH + 10, sidebarW - 26, 12, Component.literal("Search"));
+		this.navSearchInput = new VoidTextInput(this.font, panelX + 18, panelY + headerH + 10, sidebarW - 26, 12, Component.literal("Search"));
 		this.navSearchInput.setMaxLength(48);
 		this.navSearchInput.setBordered(false);
-		this.navSearchInput.setTextColor(0xFFFFFFFF);
-		this.navSearchInput.setHint(Component.literal("Search").withStyle(ChatFormatting.DARK_GRAY));
+		this.navSearchInput.setUiTextColor(0xFFFFFFFF);
+		this.navSearchInput.setUiHint(Component.literal("Search").withStyle(ChatFormatting.DARK_GRAY));
 		this.navSearchInput.setValue(this.navQuery);
 		this.navSearchInput.setResponder(val -> {
 			this.navQuery = val;
@@ -246,10 +245,10 @@ public class VoidDashboardScreen extends Screen {
 			configureInputForActiveTab();
 		});
 
-		this.stringInput = new EditBox(this.font, 0, 0, 80, 10, Component.literal("Value"));
+		this.stringInput = new VoidTextInput(this.font, 0, 0, 80, 10, Component.literal("Value"));
 		this.stringInput.setMaxLength(4096); // registry id lists can be long
 		this.stringInput.setBordered(false);
-		this.stringInput.setTextColor(0xFFFFFFFF);
+		this.stringInput.setUiTextColor(0xFFFFFFFF);
 		configureInputForActiveTab();
 	}
 
@@ -320,6 +319,7 @@ public class VoidDashboardScreen extends Screen {
 	void beginTextEdit(Setting<?> setting, String initial) {
 		commitStringEdit();
 		this.editingString = setting;
+		this.stringInput.setMonospace(isCodeLikeInput(initial));
 		this.stringInput.setValue(initial);
 		this.stringInput.setFocused(true);
 		this.setFocused(this.stringInput);
@@ -354,6 +354,7 @@ public class VoidDashboardScreen extends Screen {
 		this.primaryInput.setX(inputX);
 		this.primaryInput.setY(inputY);
 		this.primaryInput.setWidth(inputW);
+		this.primaryInput.setMonospace(false);
 
 		if (!isPageShown()) {
 			this.primaryInput.setVisible(false);
@@ -366,6 +367,7 @@ public class VoidDashboardScreen extends Screen {
 				ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
 				this.primaryInput.setVisible(true);
 				if (s.weaponStudioSubMode == 1) {
+					this.primaryInput.setMonospace(true);
 					this.primaryInput.setResponder(val -> {
 						if (val != null && !val.trim().isEmpty()) {
 							try {
@@ -377,16 +379,16 @@ public class VoidDashboardScreen extends Screen {
 							}
 						}
 					});
-					this.primaryInput.setHint(Component.literal("Exact damage...").withStyle(ChatFormatting.DARK_GRAY));
+					this.primaryInput.setUiHint(Component.literal("Exact damage...").withStyle(ChatFormatting.DARK_GRAY));
 					this.primaryInput.setValue(formatWeaponStat(s.pendingBagDamage));
 				} else if (s.weaponStudioSubMode == 2) {
-					this.primaryInput.setHint(Component.literal("Search mobs...").withStyle(ChatFormatting.DARK_GRAY));
+					this.primaryInput.setUiHint(Component.literal("Search mobs...").withStyle(ChatFormatting.DARK_GRAY));
 					this.primaryInput.setValue(this.searchQuery);
 					this.primaryInput.setResponder(val -> {
 						this.searchQuery = val;
 					});
 				} else {
-					this.primaryInput.setHint(Component.literal("Search weapons...").withStyle(ChatFormatting.DARK_GRAY));
+					this.primaryInput.setUiHint(Component.literal("Search weapons...").withStyle(ChatFormatting.DARK_GRAY));
 					this.primaryInput.setValue(this.searchQuery);
 					this.primaryInput.setResponder(val -> {
 						this.searchQuery = val;
@@ -397,7 +399,7 @@ public class VoidDashboardScreen extends Screen {
 			}
 			case 5, 6, 15, 20 -> {
 				this.primaryInput.setVisible(true);
-				this.primaryInput.setHint(Component.translatable("vc.java.search").withStyle(ChatFormatting.DARK_GRAY));
+				this.primaryInput.setUiHint(Component.translatable("vc.java.search").withStyle(ChatFormatting.DARK_GRAY));
 				this.primaryInput.setValue(this.searchQuery);
 				this.primaryInput.setResponder(val -> {
 					this.searchQuery = val;
@@ -407,7 +409,7 @@ public class VoidDashboardScreen extends Screen {
 			}
 			case 8 -> {
 				this.primaryInput.setVisible(true);
-				this.primaryInput.setHint(Component.literal("Search target item...").withStyle(ChatFormatting.DARK_GRAY));
+				this.primaryInput.setUiHint(Component.literal("Search target item...").withStyle(ChatFormatting.DARK_GRAY));
 				this.primaryInput.setValue(this.searchQuery);
 				this.primaryInput.setResponder(val -> {
 					this.searchQuery = val;
@@ -415,22 +417,24 @@ public class VoidDashboardScreen extends Screen {
 			}
 			case 11 -> {
 				this.primaryInput.setVisible(true);
+				this.primaryInput.setMonospace(true);
 				this.primaryInput.setResponder(val -> {
 				});
-				this.primaryInput.setHint(Component.literal("Target XP level...").withStyle(ChatFormatting.DARK_GRAY));
+				this.primaryInput.setUiHint(Component.literal("Target XP level...").withStyle(ChatFormatting.DARK_GRAY));
 				this.primaryInput.setValue(String.valueOf(ClientStateSnapshot.INSTANCE.xpLevel));
 			}
 			case 12 -> {
 				if (ClientStateSnapshot.INSTANCE.teleportSubTab == 3) {
 					this.primaryInput.setVisible(true);
+					this.primaryInput.setMonospace(true);
 					this.primaryInput.setResponder(val -> {
 					});
-					this.primaryInput.setHint(Component.literal("X Y Z").withStyle(ChatFormatting.DARK_GRAY));
+					this.primaryInput.setUiHint(Component.literal("X Y Z").withStyle(ChatFormatting.DARK_GRAY));
 					ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
 					this.primaryInput.setValue(((int) s.posX) + " " + ((int) s.posY) + " " + ((int) s.posZ));
 				} else {
 					this.primaryInput.setVisible(true);
-					this.primaryInput.setHint(Component.translatable("vc.java.search").withStyle(ChatFormatting.DARK_GRAY));
+					this.primaryInput.setUiHint(Component.translatable("vc.java.search").withStyle(ChatFormatting.DARK_GRAY));
 					this.primaryInput.setValue(this.searchQuery);
 					this.primaryInput.setResponder(val -> {
 						this.searchQuery = val;
@@ -443,14 +447,14 @@ public class VoidDashboardScreen extends Screen {
 				this.primaryInput.setVisible(true);
 				this.primaryInput.setResponder(val -> {
 				});
-				this.primaryInput.setHint(Component.literal("Waypoint name...").withStyle(ChatFormatting.DARK_GRAY));
+				this.primaryInput.setUiHint(Component.literal("Waypoint name...").withStyle(ChatFormatting.DARK_GRAY));
 				this.primaryInput.setValue("");
 			}
 			case 14 -> {
 				this.primaryInput.setVisible(true);
 				this.primaryInput.setResponder(val -> {
 				});
-				this.primaryInput.setHint(Component.literal("Enter command...").withStyle(ChatFormatting.DARK_GRAY));
+				this.primaryInput.setUiHint(Component.literal("Enter command...").withStyle(ChatFormatting.DARK_GRAY));
 				this.primaryInput.setValue("");
 			}
 			default -> {
@@ -481,6 +485,7 @@ public class VoidDashboardScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+		int rawMouseX = mouseX, rawMouseY = mouseY;
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 		this.clickZones.clear();
 		this.sliderZones.clear();
@@ -504,13 +509,29 @@ public class VoidDashboardScreen extends Screen {
 		}
 
 		if (s.upgraderModalOpen) {
-			// Pure distraction-free full-screen Ritual Sanctuary (no background panel clutter or bag-grid spoilers!)
-			upgraderTab.renderRitualGachaModal(ctx, s, mouseX, mouseY);
+			// Keep the full-screen dim layer fixed while scaling the centered ritual panel and its controls.
+			ctx.fill(0, 0, this.width, this.height, 0x92040308);
+			int ritualW = Math.min(368, Math.max(288, this.width - 24));
+			int ritualH = Math.min(224, Math.max(198, this.height - 16));
+			float ritualScale = GlobalMenuScale.fit(this.width, this.height, ritualW, ritualH);
+			GlobalMenuScale.push(ctx, this.width, this.height, ritualScale);
+			int ritualMouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, ritualScale));
+			int ritualMouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, ritualScale));
+			try {
+				upgraderTab.renderRitualGachaModal(ctx, s, ritualMouseX, ritualMouseY);
+			} finally {
+				GlobalMenuScale.pop(ctx);
+			}
 			if (!this.hoveredTooltipStack.isEmpty()) {
-				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
+				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 			}
 			return;
 		}
+
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
 
 		CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
@@ -524,9 +545,9 @@ public class VoidDashboardScreen extends Screen {
 		// HD 64x64 Emblem & Spacious Title
 		CrimsonTheme.drawCircle(ctx, panelX + 20, panelY + 17, 11.5F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 38));
 		ctx.blit(RenderPipelines.GUI_TEXTURED, EMBLEM_TEX, panelX + 10, panelY + 7, 0.0F, 0.0F, 20, 20, 64, 64, 64, 64);
-		ctx.drawString(this.font, "VOID CLIENT", panelX + 35, panelY + 8, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.drawBold(ctx, this.font, "VOID CLIENT", panelX + 35, panelY + 8, CrimsonTheme.TEXT_PRIMARY);
 		String subLine = MOD_VERSION + " · " + CrimsonTheme.getActivePalette().name();
-		ctx.drawString(this.font, subLine, panelX + 35, panelY + 19, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, subLine, panelX + 35, panelY + 19, CrimsonTheme.TEXT_MUTED);
 
 		// Close Button (Rightmost)
 		int closeX = panelX + panelW - 25;
@@ -585,11 +606,11 @@ public class VoidDashboardScreen extends Screen {
 		CrimsonTheme.drawRoundedRect(ctx, rowX, sbY, rowW, 18, 5.0F, CrimsonTheme.BG_INPUT);
 		CrimsonTheme.drawRoundedOutline(ctx, rowX, sbY, rowW, 18, 5.0F, 0.55F,
 				searchFocused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(this.font, "⌕", rowX + 5, sbY + 5, searchFocused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, "⌕", rowX + 5, sbY + 5, searchFocused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 		this.navSearchInput.setX(rowX + 15);
 		this.navSearchInput.setY(sbY + 5);
 		this.navSearchInput.setWidth(rowW - 19);
-		this.navSearchInput.render(ctx, mouseX, mouseY, delta);
+		this.navSearchInput.renderCustom(ctx, mouseX, mouseY, delta);
 
 		int listY = sbY + 24;
 		int listH = sideY + sideH - listY;
@@ -628,7 +649,7 @@ public class VoidDashboardScreen extends Screen {
 				CrimsonTheme.drawRoundedOutline(ctx, rowX, catY, rowW, rowH, 5.0F, 0.5F, CrimsonTheme.BORDER_HOVER);
 			}
 			String label = (cat == NavCategory.FAVORITES ? "★ " : "") + cat.label;
-			ctx.drawString(this.font, trimToWidth(label, rowW - 20), rowX + 9, catY + 6,
+			VoidTypography.draw(ctx, this.font, trimToWidth(label, rowW - 20), rowX + 9, catY + 6,
 					active || hovered ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 
 			if (cat != NavCategory.FAVORITES && ModuleListView.anyActive(s, cat)) {
@@ -657,9 +678,9 @@ public class VoidDashboardScreen extends Screen {
 			CrimsonTheme.drawRoundedOutline(ctx, ibX, ibY, ibW, ibH, 5.0F, 0.55F,
 					focused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.BORDER_SUBTLE);
 			String glyph = (s.activeTab == 14) ? ">_" : ((s.activeTab == 4 && s.weaponStudioSubMode == 1) ? "⚔" : "⌕");
-			ctx.drawString(this.font, glyph, ibX + 6, ibY + 5,
+			VoidTypography.draw(ctx, this.font, glyph, ibX + 6, ibY + 5,
 					focused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
-			this.primaryInput.render(ctx, mouseX, mouseY, delta);
+			this.primaryInput.renderCustom(ctx, mouseX, mouseY, delta);
 		}
 
 		int workY = panelY + headerH + 2 + topInputPad;
@@ -704,21 +725,23 @@ public class VoidDashboardScreen extends Screen {
 
 		// 5. Rounded Toast Notification Banner
 		if (System.currentTimeMillis() < s.toastExpireMs && !s.toastText.isEmpty()) {
-			int tw2 = Math.min(workW - 12, this.font.width(s.toastText) + 20);
+			int tw2 = Math.min(workW - 12, VoidTypography.width(this.font, s.toastText) + 20);
 			int tx = workX + workW - tw2 - 8;
 			int ty = panelY + panelH - 23;
 			int border = s.toastOk ? CrimsonTheme.EMERALD : CrimsonTheme.CRIMSON_BRIGHT;
 			CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw2, 17, 5.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 246));
 			CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw2, 17, 5.0F, 0.55F, CrimsonTheme.withAlpha(border, 200));
 			CrimsonTheme.drawRoundedRect(ctx, tx + 2.0F, ty + 4.0F, 1.3F, 9.0F, 0.65F, border);
-			ctx.drawString(this.font, trimToWidth(s.toastText, tw2 - 14), tx + 7, ty + 5, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, this.font, trimToWidth(s.toastText, tw2 - 14), tx + 7, ty + 5, CrimsonTheme.TEXT_PRIMARY);
 		}
 
-		// 6. Held Item or Swatch Hover Tooltip
+		GlobalMenuScale.pop(ctx);
+
+		// Tooltips use physical GUI coordinates; the menu itself uses the scaled virtual coordinates above.
 		if (!this.hoveredTooltipStack.isEmpty()) {
-			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
+			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 		} else if (!this.hoveredCustomTip.isEmpty()) {
-			ctx.setTooltipForNextFrame(this.font, Component.literal(this.hoveredCustomTip), mouseX, mouseY);
+			ctx.setTooltipForNextFrame(this.font, Component.literal(this.hoveredCustomTip), rawMouseX, rawMouseY);
 		}
 	}
 
@@ -740,7 +763,7 @@ public class VoidDashboardScreen extends Screen {
 		};
 		int modeCol = "hardcore".equals(s.gameMode) ? CrimsonTheme.CRIMSON_BRIGHT
 				: ("creative".equals(s.gameMode) ? CrimsonTheme.GOLD : CrimsonTheme.EMERALD);
-		int pillW = Math.min(innerW, this.font.width(modeStr) + 10);
+		int pillW = Math.min(innerW, VoidTypography.width(this.font, modeStr) + 10);
 		CrimsonTheme.drawBadge(ctx, this.font, dx + (dw - pillW) / 2, curY, modeStr,
 				CrimsonTheme.withAlpha(modeCol, 42), modeCol, modeCol);
 		curY += 15;
@@ -770,8 +793,8 @@ public class VoidDashboardScreen extends Screen {
 					entityScale, 0.0625F, lookX, lookY, mc.player);
 
 			String pName = trimToWidth(mc.player.getName().getString(), innerW - 4);
-			ctx.drawString(this.font, pName,
-					dx + (dw - this.font.width(pName)) / 2, curY + stageH + 3, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, this.font, pName,
+					dx + (dw - VoidTypography.width(this.font, pName)) / 2, curY + stageH + 3, CrimsonTheme.TEXT_PRIMARY);
 		}
 		curY += stageH + 15;
 
@@ -785,7 +808,7 @@ public class VoidDashboardScreen extends Screen {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, padX + 5.0F, curY + 4.0F);
 		GuiCompat.scale(ctx, 0.78F, 0.78F);
-		ctx.drawString(this.font, hpTxt, 0, 0, 0xFFFF6B84);
+		VoidTypography.drawMono(ctx, this.font, hpTxt, 0, 0, 0xFFFF6B84);
 		GuiCompat.pop(ctx);
 
 		int barX = padX + 5;
@@ -800,15 +823,21 @@ public class VoidDashboardScreen extends Screen {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, padX + 5.0F, curY + 23.0F);
 		GuiCompat.scale(ctx, 0.76F, 0.76F);
-		ctx.drawString(this.font, trimToWidth(xpCoord, (int) ((innerW - 8) / 0.76F)), 0, 0, CrimsonTheme.GOLD);
+		VoidTypography.drawMono(ctx, this.font,
+				VoidTypography.trimMonoToWidth(this.font, xpCoord, (int) ((innerW - 8) / 0.76F)),
+				0, 0, CrimsonTheme.GOLD);
 		GuiCompat.pop(ctx);
 
 		// 4. Bottom Radial Quick-Wheel Button
 		int btnY = dy + dh - quickBtnH - 5;
 		boolean qHov = inRect(mx, my, padX, btnY, innerW, quickBtnH);
 		String wheelKey = VoidModClient.getKeyLabel(VoidModClient.radialWheelKey, "R");
-		String wheelBtnTxt = trimToWidth("Wheel [" + wheelKey + "]", innerW - 8);
-		CrimsonTheme.drawSubtleButton(ctx, this.font, padX, btnY, innerW, quickBtnH, wheelBtnTxt, false, qHov);
+		int wheelKeyMaxW = Math.max(0, innerW - 8 - VoidTypography.width(this.font, "Wheel []"));
+		String visibleWheelKey = VoidTypography.trimMonoToWidth(this.font, wheelKey, wheelKeyMaxW);
+		Component wheelButtonLabel = VoidTypography.ui("Wheel [")
+				.append(VoidTypography.mono(visibleWheelKey))
+				.append(VoidTypography.ui("]"));
+		CrimsonTheme.drawSubtleButton(ctx, this.font, padX, btnY, innerW, quickBtnH, wheelButtonLabel, false, qHov);
 		if (qHov) {
 			this.hoveredCustomTip = "Open Quick Radial Wheel or press [" + wheelKey + "]";
 		}
@@ -826,9 +855,9 @@ public class VoidDashboardScreen extends Screen {
 		}
 		// "‹ Category" back link above the page
 		String back = "‹ " + DashboardPrefs.category.label;
-		int bw = this.font.width(back) + 4;
+		int bw = VoidTypography.width(this.font, back) + 4;
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, bw, 12);
-		ctx.drawString(this.font, back, x + 1, y + 2, hov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, back, x + 1, y + 2, hov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 		addClippedClick(x, y, bw, 12, clipTop, clipBot, () -> selectCategory(DashboardPrefs.category));
 		return tabViews[tab].render(ctx, s, x, y + 15, w, clipTop, clipBot, mx, my);
 	}
@@ -853,9 +882,11 @@ public class VoidDashboardScreen extends Screen {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, 24);
 		CrimsonTheme.drawCard(ctx, x, y, w, 24, hov, CrimsonTheme.GOLD);
 		String title = "↩ Return: " + s.backLabel;
-		String coords = s.backDimension.replace("minecraft:", "") + " · " + (int) s.backX + ", " + (int) s.backY + ", " + (int) s.backZ;
-		ctx.drawString(font, trimToWidth(title, w - 84), x + 8, y + 4, CrimsonTheme.GOLD);
-		ctx.drawString(font, trimToWidth(coords, w - 84), x + 8, y + 14, CrimsonTheme.TEXT_SECONDARY);
+		String coordinateText = (int) s.backX + ", " + (int) s.backY + ", " + (int) s.backZ;
+		Component coords = VoidTypography.coordinates(font,
+				s.backDimension.replace("minecraft:", "") + " · ", coordinateText, w - 84);
+		VoidTypography.draw(ctx, font, trimToWidth(title, w - 84), x + 8, y + 4, CrimsonTheme.GOLD);
+		VoidTypography.draw(ctx, font, coords, x + 8, y + 14, CrimsonTheme.TEXT_SECONDARY);
 		drawActionBtn(ctx, x + w - 74, y + 4, 68, 16, "↩ Back", 0xFF8C5319, clipTop, clipBot, mx, my,
 				() -> sendAction("tp_back", new JsonObject()));
 		return y + 28;
@@ -882,7 +913,7 @@ public class VoidDashboardScreen extends Screen {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, h);
 		CrimsonTheme.drawCard(ctx, x, y, w, h, hov, state ? CrimsonTheme.CRIMSON : 0);
 		int titleCol = state ? CrimsonTheme.TEXT_PRIMARY : (hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(font, trimToWidth(title, w - 48), x + 8, y + 6, titleCol);
+		VoidTypography.draw(ctx, font, trimToWidth(title, w - 48), x + 8, y + 6, titleCol);
 		CrimsonTheme.drawPillSwitch(ctx, x + w - 36, y + 3, state, hov);
 		addClippedClick(x, y, w, h, clipTop, clipBot, onClick);
 		return y + h + 3;
@@ -904,6 +935,11 @@ public class VoidDashboardScreen extends Screen {
 	}
 
 	void drawActionBtn(GuiGraphics ctx, int x, int y, int w, int h, String label, int color,
+							   int clipTop, int clipBot, int mx, int my, Runnable onClick) {
+		drawActionBtn(ctx, x, y, w, h, VoidTypography.ui(label), color, clipTop, clipBot, mx, my, onClick);
+	}
+
+	void drawActionBtn(GuiGraphics ctx, int x, int y, int w, int h, Component label, int color,
 							   int clipTop, int clipBot, int mx, int my, Runnable onClick) {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, h);
 		CrimsonTheme.drawButton(ctx, font, x, y, w, h, label, color, hov);
@@ -937,12 +973,27 @@ public class VoidDashboardScreen extends Screen {
 	}
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		if (!ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
+			float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+			mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+			mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
+		}
+		super.mouseMoved(mouseX, mouseY);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		double mouseX = click.x();
 		double mouseY = click.y();
 		int button = click.button();
 		ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
 		if (s.upgraderModalOpen) {
+			int ritualW = Math.min(368, Math.max(288, this.width - 24));
+			int ritualH = Math.min(224, Math.max(198, this.height - 16));
+			float ritualScale = GlobalMenuScale.fit(this.width, this.height, ritualW, ritualH);
+			mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, ritualScale);
+			mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, ritualScale);
 			if (this.primaryInput != null) {
 				this.primaryInput.setFocused(false);
 			}
@@ -958,11 +1009,9 @@ public class VoidDashboardScreen extends Screen {
 					}
 				}
 				if (!spinning && (now - s.upgraderRevealStartMs) >= 300L) {
-					int stageW = Math.min(336, this.width - 20);
-					int stageH = Math.min(244, this.height - 14);
-					int stageX = (this.width - stageW) / 2;
-					int stageY = (this.height - stageH) / 2;
-					if (!inRect(mouseX, mouseY, stageX, stageY, stageW, stageH)) {
+					int stageX = (this.width - ritualW) / 2;
+					int stageY = (this.height - ritualH) / 2;
+					if (!inRect(mouseX, mouseY, stageX, stageY, ritualW, ritualH)) {
 						playClickSound(0.95F);
 						UpgraderTab.closeRitualModal(s);
 					}
@@ -974,6 +1023,11 @@ public class VoidDashboardScreen extends Screen {
 			return true;
 		}
 
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		mouseX = menuClick.x();
+		mouseY = menuClick.y();
+
 		if (this.bindingTarget != null) {
 			// middle / side buttons can be bound; left or right click cancels
 			if (button > 1 && this.bindingTarget.canBindTo(false, button, 0)) {
@@ -984,7 +1038,7 @@ public class VoidDashboardScreen extends Screen {
 		}
 
 		if (this.editingString != null) {
-			if (this.stringInput.mouseClicked(click, doubled)) {
+			if (this.stringInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 			commitStringEdit();
@@ -992,7 +1046,7 @@ public class VoidDashboardScreen extends Screen {
 
 		int nsX = panelX + 6, nsY = panelY + headerH + 6;
 		if (inRect(mouseX, mouseY, nsX, nsY, sidebarW - 10, 18)) {
-			this.navSearchInput.mouseClicked(click, doubled);
+			this.navSearchInput.mouseClicked(menuClick, doubled);
 			this.navSearchInput.setFocused(true);
 			this.setFocused(this.navSearchInput);
 			if (this.primaryInput != null) this.primaryInput.setFocused(false);
@@ -1004,7 +1058,7 @@ public class VoidDashboardScreen extends Screen {
 			int ibX = panelX + sidebarW + 10;
 			int ibY = panelY + headerH + 7;
 			int ibW = (panelW - sidebarW - dockW - 4) - 18;
-			if (this.primaryInput.mouseClicked(click, doubled)) {
+			if (this.primaryInput.mouseClicked(menuClick, doubled)) {
 				this.setFocused(this.primaryInput);
 				return true;
 			}
@@ -1035,7 +1089,7 @@ public class VoidDashboardScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
 	}
 
 	@Override
@@ -1043,23 +1097,31 @@ public class VoidDashboardScreen extends Screen {
 		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
 			return true;
 		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.activeSlider != null) {
-			this.pendingSliderValue = this.activeSlider.valueAt(click.x());
+			this.pendingSliderValue = this.activeSlider.valueAt(menuClick.x());
 			this.activeSlider.onPreview().accept(this.pendingSliderValue);
 			return true;
 		}
-		return super.mouseDragged(click, deltaX, deltaY);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent click) {
+		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
+			return true;
+		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
 		if (click.button() == 0 && this.activeSlider != null) {
 			SliderZone finished = this.activeSlider;
 			this.activeSlider = null;
 			finished.onRelease().accept(this.pendingSliderValue);
 			return true;
 		}
-		return super.mouseReleased(click);
+		return super.mouseReleased(menuClick);
 	}
 
 	@Override
@@ -1067,6 +1129,9 @@ public class VoidDashboardScreen extends Screen {
 		if (ClientStateSnapshot.INSTANCE.upgraderModalOpen) {
 			return true;
 		}
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
 		double step = verticalAmount * 24.0;
 		if (inRect(mouseX, mouseY, panelX, panelY + headerH, sidebarW, panelH - headerH)) {
 			this.targetSidebarScroll = Math.max(0.0, Math.min(this.maxSidebarScroll, this.targetSidebarScroll - step));
@@ -1248,10 +1313,16 @@ public class VoidDashboardScreen extends Screen {
 	}
 
 	String trimToWidth(String text, int maxW) {
-		if (maxW <= 8 || this.font.width(text) <= maxW) {
-			return text;
+		return VoidTypography.trimToWidth(this.font, text, maxW);
+	}
+
+	private static boolean isCodeLikeInput(String raw) {
+		if (raw == null || raw.isBlank()) {
+			return false;
 		}
-		return this.font.plainSubstrByWidth(text, maxW - 6) + "..";
+		String value = raw.trim();
+		return value.matches("[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[\\s,]+[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){0,3}")
+				|| value.matches("(?i)[a-z0-9_.-]+:[a-z0-9_./-]+");
 	}
 
 	static String formatIdLabel(String raw) {

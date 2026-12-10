@@ -5,6 +5,7 @@ import com.axell.voidclient.client.VoidModClient;
 import com.axell.voidclient.client.gui.*;
 import com.google.gson.JsonObject;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 import static com.axell.voidclient.client.gui.dashboard.VoidDashboardScreen.*;
 
@@ -23,16 +24,22 @@ final class VoidBackpackTab extends DashboardTab {
 		String kBp = VoidModClient.getKeyLabel(VoidModClient.voidBackpackKey, "B");
 		int heroH = 44;
 		CrimsonTheme.drawCard(ctx, x, y, w, heroH, false, 0xFFA855F7);
-		ctx.drawString(textRenderer, s.backpackUsed + " / 270 Slots",
+		VoidTypography.draw(ctx, textRenderer,
+				VoidTypography.mono(s.backpackUsed + " / 270").append(VoidTypography.ui(" Slots")),
 				x + 10, y + 9, CrimsonTheme.TEXT_PRIMARY);
-		ctx.drawString(textRenderer, "5 Pages · Key [" + kBp + "]",
+		VoidTypography.draw(ctx, textRenderer,
+				VoidTypography.mono("5").append(VoidTypography.ui(" Pages · Key ["))
+						.append(VoidTypography.mono(kBp)).append(VoidTypography.ui("]")),
 				x + 10, y + 20, CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(textRenderer, s.backpackAutoOverflow ? "Overflow: ON" : "Overflow: OFF",
+		VoidTypography.draw(ctx, textRenderer, s.backpackAutoOverflow ? "Overflow: ON" : "Overflow: OFF",
 				x + 10, y + 31, s.backpackAutoOverflow ? CrimsonTheme.EMERALD : CrimsonTheme.TEXT_MUTED);
 		y += heroH + 6;
 
 		int half = (w - 6) / 2;
-		drawActionBtn(ctx, x, y, half, 20, "Open [" + kBp + "]", 0xFF7E22CE, clipTop, clipBot, mx, my,
+		Component openBackpack = VoidTypography.ui("Open [")
+				.append(VoidTypography.mono(kBp))
+				.append(VoidTypography.ui("]"));
+		drawActionBtn(ctx, x, y, half, 20, openBackpack, 0xFF7E22CE, clipTop, clipBot, mx, my,
 				() -> sendAction("backpack_open", new JsonObject()));
 		drawActionBtn(ctx, x + half + 6, y, w - half - 6, 20, "Quick-Stack", 0xFF0F766E, clipTop, clipBot, mx, my, () -> {
 			JsonObject o = new JsonObject();

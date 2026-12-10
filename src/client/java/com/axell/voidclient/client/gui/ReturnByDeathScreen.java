@@ -328,18 +328,18 @@ public class ReturnByDeathScreen extends Screen {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, (float) paneJitterX, (float) paneJitterY);
 		GuiCompat.scale(ctx, 2.0F, 2.0F);
-		int tw = this.font.width(title);
-		ctx.drawString(this.font, title, (sw / 2 - tw) / 2, 30, 0xFFFFEFEF);
+		int tw = VoidTypography.boldWidth(this.font, title);
+		VoidTypography.drawBold(ctx, this.font, title, (sw / 2 - tw) / 2, 30, 0xFFFFEFEF);
 		GuiCompat.pop(ctx);
 
 		// Death Cause + Score
 		String cause = ReturnByDeathClientController.getDeathMessage();
-		int cw = this.font.width(cause);
-		ctx.drawString(this.font, cause, (sw - cw) / 2 + paneJitterX, 85 + paneJitterY, 0xFFF2D9DE);
+		int cw = VoidTypography.width(this.font, cause);
+		VoidTypography.draw(ctx, this.font, cause, (sw - cw) / 2 + paneJitterX, 85 + paneJitterY, 0xFFF2D9DE);
 
 		String scoreLine = "Score: \u00A7e" + ReturnByDeathClientController.getScore();
-		int scw = this.font.width(scoreLine);
-		ctx.drawString(this.font, scoreLine, (sw - scw) / 2 + paneJitterX, 100 + paneJitterY, 0xFFEAEAEA);
+		int scw = VoidTypography.monoWidth(this.font, scoreLine);
+		VoidTypography.drawMono(ctx, this.font, scoreLine, (sw - scw) / 2 + paneJitterX, 100 + paneJitterY, 0xFFEAEAEA);
 
 		// Vanilla-style death buttons (clean, no locks/chains) — chains only appear on the clicked one.
 		// Buttons use the stable buttonX()/buttonY() bounds (no pane jitter) so their drawn
@@ -393,8 +393,8 @@ public class ReturnByDeathScreen extends Screen {
 			whisperBaseRgb = 0xF8FAFC;
 		}
 		int whisperAlpha = 205 + (int) Math.round(45 * Math.sin(elapsed * 0.006D));
-		int ww = this.font.width(whisper);
-		ctx.drawString(this.font, whisper, (sw - ww) / 2, b2y + 34, (whisperAlpha << 24) | whisperBaseRgb);
+		int ww = VoidTypography.width(this.font, whisper);
+		VoidTypography.draw(ctx, this.font, whisper, (sw - ww) / 2, b2y + 34, (whisperAlpha << 24) | whisperBaseRgb);
 
 		// Act 2A (5.5s .. 7.0s): Slow Full-Screen Spider-Web Glass Fracture!
 		if (crackP > 0.001D) {
@@ -484,8 +484,8 @@ public class ReturnByDeathScreen extends Screen {
 		ctx.fill(x + 1, y + 1, x + w - 1, y + 2, hovered ? 0x66FCA5A5 : 0x38FCA5A5);
 
 		int textColor = hovered ? 0xFFFFFFFF : 0xFFE5E7EB;
-		int lw = this.font.width(label);
-		ctx.drawString(this.font, label, x + (w - lw) / 2, y + 6, textColor);
+		int lw = VoidTypography.width(this.font, label);
+		VoidTypography.draw(ctx, this.font, label, x + (w - lw) / 2, y + 6, textColor);
 	}
 
 	/**
@@ -745,15 +745,15 @@ public class ReturnByDeathScreen extends Screen {
 		String topTag = elapsed < rewindStartMs
 				? "\u2726 SHATTERING FATE  \u2022  RECLAIMING SCATTERED SOUL \u2726"
 				: "\u27F2 TEMPORAL REWIND IN PROGRESS";
-		int topW = this.font.width(topTag);
+		int topW = VoidTypography.width(this.font, topTag);
 		int topX = (sw - topW) / 2;
-		ctx.drawString(this.font, topTag, topX, 14, 0xFFE2E8F0);
+		VoidTypography.draw(ctx, this.font, topTag, topX, 14, 0xFFE2E8F0);
 		ctx.fill(topX - 22, 18, topX - 6, 19, 0x66C4B5FD);
 		ctx.fill(topX + topW + 6, 18, topX + topW + 22, 19, 0x66C4B5FD);
 
 		String timerText = String.format(Locale.ROOT, "-%.1fs  /  -%.0fs", shownRewound, ReturnByDeathClientController.getRewoundSeconds());
-		int timeW = this.font.width(timerText);
-		ctx.drawString(this.font, timerText, (sw - timeW) / 2, sh - 36, CrimsonTheme.GOLD);
+		int timeW = VoidTypography.monoWidth(this.font, timerText);
+		VoidTypography.drawMono(ctx, this.font, timerText, (sw - timeW) / 2, sh - 36, CrimsonTheme.GOLD);
 
 		// Dual-tone silver-gold progress bar with glowing diamond playhead gliding backward (right -> left)
 		int barW = Math.min(260, sw - 80);

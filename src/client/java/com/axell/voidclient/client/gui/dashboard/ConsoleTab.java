@@ -86,9 +86,9 @@ final class ConsoleTab extends DashboardTab {
 			CrimsonTheme.drawRoundedOutline(ctx, x, y, w, h, 4.5F, 0.55F, hov ? activeColor : CrimsonTheme.BORDER_SUBTLE);
 			CrimsonTheme.drawRoundedRect(ctx, x + 2.0F, y + 4.0F, 1.2F, h - 8.0F, 0.6F, CrimsonTheme.withAlpha(activeColor, 220));
 			String txt = trimToWidth(label, w - 8);
-			int tx = x + 3 + (w - 3 - this.textRenderer.width(txt)) / 2;
+			int tx = x + 3 + (w - 3 - VoidTypography.width(this.textRenderer, txt)) / 2;
 			int ty = y + (h - 8) / 2;
-			ctx.drawString(this.textRenderer, txt, tx, ty, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, this.textRenderer, txt, tx, ty, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 		}
 
 		addClippedClick(x, y, w, h, clipTop, clipBot, () -> {

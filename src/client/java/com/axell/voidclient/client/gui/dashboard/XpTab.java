@@ -16,8 +16,12 @@ final class XpTab extends DashboardTab {
 	@Override
 	int render(GuiGraphics ctx, ClientStateSnapshot s, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
 		CrimsonTheme.drawCard(ctx, x, y, w, 28, false, CrimsonTheme.EMERALD);
-		ctx.drawString(textRenderer, "Level: " + s.xpLevel, x + 8, y + 6, CrimsonTheme.EMERALD);
-		ctx.drawString(textRenderer, "Total XP: " + s.xpTotal, x + 8, y + 16, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer,
+				VoidTypography.ui("Level: ").append(VoidTypography.mono(String.valueOf(s.xpLevel))),
+				x + 8, y + 6, CrimsonTheme.EMERALD);
+		VoidTypography.draw(ctx, textRenderer,
+				VoidTypography.ui("Total XP: ").append(VoidTypography.mono(String.valueOf(s.xpTotal))),
+				x + 8, y + 16, CrimsonTheme.TEXT_SECONDARY);
 		drawActionBtn(ctx, x + w - 78, y + 5, 72, 18, "Set Level", CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, () -> {
 			try {
 				int lv = Integer.parseInt(dash.primaryInput.getValue().trim());

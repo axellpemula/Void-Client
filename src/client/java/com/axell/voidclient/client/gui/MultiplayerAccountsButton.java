@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -42,7 +41,7 @@ public final class MultiplayerAccountsButton {
 			if (previous != null) Screens.getButtons(screen).remove(previous);
 			//?}
 
-			Button accounts = Button.builder(Component.literal("Accounts"), b -> client.setScreen(VoidDashboardScreen.forAccounts(screen)))
+			Button accounts = Button.builder(VoidTypography.ui("Accounts"), b -> client.setScreen(VoidDashboardScreen.forAccounts(screen)))
 					.bounds(scaledWidth - MARGIN - BUTTON_W, MARGIN, BUTTON_W, 20)
 					.build();
 			//? if >=26.1 {
@@ -58,8 +57,9 @@ public final class MultiplayerAccountsButton {
 
 				Minecraft mc = Minecraft.getInstance();
 				String prefix = "Logged in as ";
-				ctx.drawString(mc.font, prefix, MARGIN, MARGIN, 0xFFFFFFFF);
-				ctx.drawString(mc.font, displayName(mc.getUser().getName()), MARGIN + mc.font.width(prefix), MARGIN, 0xFFAFAFAF);
+				String name = displayName(mc.getUser().getName());
+				VoidTypography.draw(ctx, mc.font, prefix, MARGIN, MARGIN, 0xFFFFFFFF);
+				VoidTypography.draw(ctx, mc.font, name, MARGIN + VoidTypography.width(mc.font, prefix), MARGIN, 0xFFAFAFAF);
 			});
 		});
 	}

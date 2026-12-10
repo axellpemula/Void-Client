@@ -149,8 +149,9 @@ public final class CrimsonTheme {
 		drawRoundedRect(ctx, x - 5, y - 4, w + 10, h + 10, r + 4.0F, 0x30000000);
 		drawRoundedRect(ctx, x - 2, y - 2, w + 4, h + 5, r + 2.0F, 0x58000000);
 
-		// Frosted dark glass body
+		// Frosted obsidian glass body with a restrained navy cast; palette colors still own the accent.
 		drawRoundedRect(ctx, x, y, w, h, r, BG_WINDOW);
+		drawRoundedRect(ctx, x, y, w, h, r, 0x160D1B2B);
 		// Ultra-fine rounded border + subtle top specular glass rim
 		drawRoundedOutline(ctx, x, y, w, h, r, 0.6F, withAlpha(BORDER_OUTER, 160));
 		drawRoundedRect(ctx, x + 8, y + 0.8F, w - 16, 0.6F, 0.3F, withAlpha(0xFFFFFFFF, 34));
@@ -164,7 +165,10 @@ public final class CrimsonTheme {
 		drawRoundedGradient(ctx, x, y, w, h, r,
 				hovered ? brighten(BG_CARD_HOVER, 8) : brighten(BG_CARD, 4),
 				hovered ? BG_CARD_HOVER : BG_CARD);
+		drawRoundedRect(ctx, x, y, w, h, r, 0x100D1B2B);
 		drawRoundedOutline(ctx, x, y, w, h, r, 0.55F, hovered ? BORDER_HOVER : BORDER_SUBTLE);
+		drawRoundedRect(ctx, x + 5, y + 1.2F, w - 10, 0.5F, 0.25F,
+				withAlpha(0xFFFFFFFF, hovered ? 28 : 12));
 
 		if (accentBarColor != 0) {
 			float barH = Math.max(6.0F, h - 7.0F);
@@ -174,8 +178,8 @@ public final class CrimsonTheme {
 
 	public static void drawSectionHeader(GuiGraphics ctx, Font font, int x, int y, int w, String title) {
 		drawRoundedRect(ctx, x, y + 3.5F, 1.6F, 9.5F, 0.8F, CRIMSON_BRIGHT);
-		ctx.drawString(font, title, x + 6, y + 4, CRIMSON_BRIGHT);
-		int textW = font.width(title);
+		VoidTypography.drawBold(ctx, font, title, x + 6, y + 4, CRIMSON_BRIGHT);
+		int textW = VoidTypography.boldWidth(font, title);
 		if (x + textW + 13 < x + w) {
 			ctx.fillGradient(x + textW + 11, y + 8, x + w, y + 9, withAlpha(CRIMSON_BRIGHT, 68), withAlpha(BORDER_SUBTLE, 20));
 		}
@@ -224,6 +228,11 @@ public final class CrimsonTheme {
 	}
 
 	public static void drawButton(GuiGraphics ctx, Font font, int x, int y, int w, int h, String label, int accentColor, boolean hovered) {
+		drawButton(ctx, font, x, y, w, h, VoidTypography.ui(label), accentColor, hovered);
+	}
+
+	public static void drawButton(GuiGraphics ctx, Font font, int x, int y, int w, int h,
+			 net.minecraft.network.chat.Component label, int accentColor, boolean hovered) {
 		float r = 4.5F;
 		int top = hovered ? brighten(accentColor, 28) : brighten(accentColor, 8);
 		int bot = hovered ? darken(accentColor, 18) : darken(accentColor, 34);
@@ -232,27 +241,32 @@ public final class CrimsonTheme {
 		}
 		drawRoundedGradient(ctx, x, y, w, h, r, top, bot);
 		drawRoundedOutline(ctx, x, y, w, h, r, 0.6F, withAlpha(hovered ? brighten(accentColor, 52) : brighten(accentColor, 20), 195));
-		int tx = x + (w - font.width(label)) / 2;
+		int tx = x + (w - VoidTypography.width(font, label)) / 2;
 		int ty = y + (h - 8) / 2;
-		ctx.drawString(font, label, tx, ty, TEXT_PRIMARY);
+		VoidTypography.draw(ctx, font, label, tx, ty, TEXT_PRIMARY);
 	}
 
 	public static void drawSubtleButton(GuiGraphics ctx, Font font, int x, int y, int w, int h, String label, boolean active, boolean hovered) {
+		drawSubtleButton(ctx, font, x, y, w, h, VoidTypography.ui(label), active, hovered);
+	}
+
+	public static void drawSubtleButton(GuiGraphics ctx, Font font, int x, int y, int w, int h,
+			 net.minecraft.network.chat.Component label, boolean active, boolean hovered) {
 		float r = 4.5F;
 		int top = active ? brighten(CRIMSON_DARK, 18) : (hovered ? brighten(BG_CARD_HOVER, 10) : BG_CARD);
 		int bot = active ? CRIMSON_DARK : (hovered ? BG_CARD_HOVER : darken(BG_CARD, 8));
 		int border = active ? withAlpha(CRIMSON_BRIGHT, 195) : (hovered ? BORDER_HOVER : BORDER_SUBTLE);
 		drawRoundedGradient(ctx, x, y, w, h, r, top, bot);
 		drawRoundedOutline(ctx, x, y, w, h, r, 0.55F, border);
-		int tx = x + (w - font.width(label)) / 2;
+		int tx = x + (w - VoidTypography.width(font, label)) / 2;
 		int ty = y + (h - 8) / 2;
-		ctx.drawString(font, label, tx, ty, active ? TEXT_PRIMARY : (hovered ? TEXT_PRIMARY : TEXT_SECONDARY));
+		VoidTypography.draw(ctx, font, label, tx, ty, active ? TEXT_PRIMARY : (hovered ? TEXT_PRIMARY : TEXT_SECONDARY));
 	}
 
 	public static void drawSlider(GuiGraphics ctx, Font font, int x, int y, int w, String label, String badge, int value, int min, int max, boolean active) {
-		ctx.drawString(font, label, x, y, TEXT_PRIMARY);
-		int bw = font.width(badge) + 10;
-		drawBadge(ctx, font, x + w - bw, y - 1, badge,
+		VoidTypography.draw(ctx, font, label, x, y, TEXT_PRIMARY);
+		int bw = VoidTypography.monoWidth(font, badge) + 10;
+		drawBadge(ctx, font, x + w - bw, y - 1, VoidTypography.mono(badge),
 				active ? withAlpha(CRIMSON, 75) : BG_INPUT,
 				active ? CRIMSON_BRIGHT : BORDER_SUBTLE,
 				active ? GOLD : TEXT_SECONDARY);
@@ -279,12 +293,17 @@ public final class CrimsonTheme {
 	}
 
 	public static int drawBadge(GuiGraphics ctx, Font font, int x, int y, String text, int bg, int border, int textColor) {
-		int w = font.width(text) + 10;
+		return drawBadge(ctx, font, x, y, VoidTypography.ui(text), bg, border, textColor);
+	}
+
+	public static int drawBadge(GuiGraphics ctx, Font font, int x, int y, net.minecraft.network.chat.Component text,
+			int bg, int border, int textColor) {
+		int w = VoidTypography.width(font, text) + 10;
 		int h = 11;
 		float r = 4.5F;
 		drawRoundedRect(ctx, x, y, w, h, r, bg);
 		drawRoundedOutline(ctx, x, y, w, h, r, 0.5F, withAlpha(border, 185));
-		ctx.drawString(font, text, x + 5, y + 2, textColor);
+		VoidTypography.draw(ctx, font, text, x + 5, y + 2, textColor);
 		return w;
 	}
 

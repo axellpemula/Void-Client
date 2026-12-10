@@ -8,6 +8,7 @@ import com.axell.voidclient.client.gui.*;
 import com.axell.voidclient.client.gui.dashboard.VoidDashboardScreen.ClickZone;
 import com.google.gson.JsonObject;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -35,22 +36,31 @@ final class SystemQuestTab extends DashboardTab {
 				: SystemQuestClientController.HOLO_TEXT_MUTED;
 		SystemQuestClientController.drawHologramCard(ctx, x, y, w, heroH, heroAccent, false);
 		int tx = x + 10;
-		ctx.drawString(this.textRenderer,
-				s.systemMasterEnabled
-						? ("[ ! ] SYSTEM · " + rankCode + " · Lv." + s.systemLevel)
-						: "[ SYSTEM OFF ]",
-				tx, y + 8, heroAccent);
-		String line2;
+		Component titleLine = s.systemMasterEnabled
+				? VoidTypography.ui("[ ! ] SYSTEM · ").append(VoidTypography.mono(rankCode))
+						.append(VoidTypography.ui(" · Lv.")).append(VoidTypography.mono(String.valueOf(s.systemLevel)))
+				: VoidTypography.ui("[ SYSTEM OFF ]");
+		VoidTypography.draw(ctx, this.textRenderer, fitComponent(titleLine, w - 20), tx, y + 8, heroAccent);
+		Component line2;
 		if (!s.systemMasterEnabled) {
-			line2 = "Disabled — Pure Vanilla gameplay.";
+			line2 = VoidTypography.ui("Disabled — Pure Vanilla gameplay.");
 		} else if (s.systemAwakened) {
-			line2 = rankTitle + " · " + s.systemCoins + "G · Shadows " + s.shadowArmy.size() + "/" + s.maxShadows + " · " + s.systemStatPoints + " SP";
+			line2 = VoidTypography.ui(rankTitle + " · ")
+					.append(VoidTypography.mono(s.systemCoins + "G"))
+					.append(VoidTypography.ui(" · Shadows "))
+					.append(VoidTypography.mono(s.shadowArmy.size() + "/" + s.maxShadows))
+					.append(VoidTypography.ui(" · "))
+					.append(VoidTypography.mono(String.valueOf(s.systemStatPoints)))
+					.append(VoidTypography.ui(" SP"));
 		} else {
-			line2 = "Dormant — Awakens automatically during play.";
+			line2 = VoidTypography.ui("Dormant — Awakens automatically during play.");
 		}
-		ctx.drawString(this.textRenderer, trimToWidth(line2, w - 56), tx, y + 22, SystemQuestClientController.HOLO_TEXT_WHITE);
-		ctx.drawString(this.textRenderer,
-				"Keys: [" + sysKey + "] System  ·  [" + ariseKey + "] Arise  ·  [" + skillKey + "] Skill",
+		VoidTypography.draw(ctx, this.textRenderer, fitComponent(line2, w - 56), tx, y + 22, SystemQuestClientController.HOLO_TEXT_WHITE);
+		Component keyLine = VoidTypography.ui("Keys: [").append(VoidTypography.mono(sysKey))
+				.append(VoidTypography.ui("] System  ·  [")).append(VoidTypography.mono(ariseKey))
+				.append(VoidTypography.ui("] Arise  ·  [")).append(VoidTypography.mono(skillKey))
+				.append(VoidTypography.ui("] Skill"));
+		VoidTypography.draw(ctx, this.textRenderer, fitComponent(keyLine, w - 56),
 				tx, y + 37, SystemQuestClientController.HOLO_TEXT_MUTED);
 		y += heroH + 8;
 
@@ -102,5 +112,12 @@ final class SystemQuestTab extends DashboardTab {
 		}
 
 		return y + 6;
+	}
+
+	private Component fitComponent(Component component, int maxWidth) {
+		if (VoidTypography.width(this.textRenderer, component) <= maxWidth) {
+			return component;
+		}
+		return VoidTypography.ui(VoidTypography.trimToWidth(this.textRenderer, component.getString(), maxWidth));
 	}
 }

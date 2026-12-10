@@ -316,9 +316,9 @@ public class RadialWheelScreen extends Screen {
 			GuiCompat.push(ctx);
 			GuiCompat.translate(ctx, ix, iy + iconSize * 0.5F - 1.0F);
 			GuiCompat.scale(ctx, 0.75F, 0.75F);
-			int sw = this.font.width(info.status());
+			int sw = VoidTypography.width(this.font, info.status());
 			int stCol = info.activeState() ? info.stateColor() : (hAnim > 0.4F ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-			ctx.drawString(this.font, info.status(), -sw / 2, 0, stCol);
+			VoidTypography.draw(ctx, this.font, info.status(), -sw / 2, 0, stCol);
 			GuiCompat.pop(ctx);
 		}
 
@@ -330,11 +330,11 @@ public class RadialWheelScreen extends Screen {
 			GuiCompat.translate(ctx, cx, cy + 2.0F);
 			GuiCompat.scale(ctx, 0.78F, 0.78F);
 			String shortTitle = sel.title();
-			ctx.drawString(this.font, shortTitle, -this.font.width(shortTitle) / 2, 0, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, this.font, shortTitle, -VoidTypography.width(this.font, shortTitle) / 2, 0, CrimsonTheme.TEXT_PRIMARY);
 			GuiCompat.pop(ctx);
 
 			// Sleek translucent rounded info pill below the wheel
-			int cardW = Math.max(176, this.font.width(sel.hint()) + 24);
+			int cardW = Math.max(176, VoidTypography.width(this.font, sel.hint()) + 24);
 			int cardX = Math.round(cx - cardW * 0.5F);
 			int cardY = Math.min(this.height - 34, Math.round(cy + (OUTER_R + 18.0F) * scale));
 			int pillAccent = sel.activeState() ? sel.stateColor() : CrimsonTheme.CRIMSON_BRIGHT;
@@ -349,13 +349,17 @@ public class RadialWheelScreen extends Screen {
 			GuiCompat.scale(ctx, 0.76F, 0.76F);
 			String t1 = activePage == 0 ? "CORE" : "UTILITY";
 			String t2 = (activePage + 1) + " / " + PAGE_COUNT;
-			ctx.drawString(this.font, t1, -this.font.width(t1) / 2, 0, CrimsonTheme.CRIMSON_BRIGHT);
-			ctx.drawString(this.font, t2, -this.font.width(t2) / 2, 11, CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, this.font, t1, -VoidTypography.width(this.font, t1) / 2, 0, CrimsonTheme.CRIMSON_BRIGHT);
+			VoidTypography.drawMono(ctx, this.font, t2, -VoidTypography.monoWidth(this.font, t2) / 2, 11, CrimsonTheme.TEXT_SECONDARY);
 			GuiCompat.pop(ctx);
 
 			int hintY = Math.min(this.height - 24, Math.round(cy + (OUTER_R + 18.0F) * scale));
 			String keyName = VoidModClient.getKeyLabel(VoidModClient.radialWheelKey, "R");
-			drawCentered(ctx, "Scroll / Tab: Page " + (activePage + 1) + "/" + PAGE_COUNT + "  ·  [" + keyName + "] or R-Click: Close",
+			drawCentered(ctx, VoidTypography.ui("Scroll / Tab: Page ")
+					.append(VoidTypography.mono((activePage + 1) + "/" + PAGE_COUNT))
+					.append(VoidTypography.ui("  ·  ["))
+					.append(VoidTypography.mono(keyName))
+					.append(VoidTypography.ui("] or R-Click: Close")),
 					(int) cx, hintY, CrimsonTheme.TEXT_MUTED);
 		}
 	}
@@ -555,7 +559,11 @@ public class RadialWheelScreen extends Screen {
 	}
 
 	private void drawCentered(GuiGraphics ctx, String text, int cx, int y, int color) {
-		ctx.drawString(this.font, text, cx - this.font.width(text) / 2, y, color);
+		VoidTypography.draw(ctx, this.font, text, cx - VoidTypography.width(this.font, text) / 2, y, color);
+	}
+
+	private void drawCentered(GuiGraphics ctx, net.minecraft.network.chat.Component text, int cx, int y, int color) {
+		VoidTypography.draw(ctx, this.font, text, cx - VoidTypography.width(this.font, text) / 2, y, color);
 	}
 
 	private static void drawRingSector(GuiGraphics ctx, float cx, float cy, float rIn, float rOut,
