@@ -4,6 +4,8 @@ import com.axell.voidclient.VoidMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -17,26 +19,26 @@ public final class VoidTypography {
 	private VoidTypography() {
 	}
 
-	public static Component ui(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(UI_FONT));
+	public static MutableComponent ui(String text) {
+		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)));
 	}
 
-	public static Component uiBold(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(UI_FONT).withBold(true));
+	public static MutableComponent uiBold(String text) {
+		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)).withBold(true));
 	}
 
-	public static Component mono(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(MONO_FONT));
+	public static MutableComponent mono(String text) {
+		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(MONO_FONT)));
 	}
 
 	/** Preserve existing inline formatting while inheriting the Void UI face. */
-	public static Component ui(Component text) {
-		return text.copy().withStyle(style -> style.withFont(UI_FONT));
+	public static MutableComponent ui(Component text) {
+		return text.copy().withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)));
 	}
 
 	/** Preserve existing inline formatting while inheriting the numeric/keybind face. */
-	public static Component mono(Component text) {
-		return text.copy().withStyle(style -> style.withFont(MONO_FONT));
+	public static MutableComponent mono(Component text) {
+		return text.copy().withStyle(style -> style.withFont(new FontDescription.Resource(MONO_FONT)));
 	}
 
 	public static void draw(GuiGraphics graphics, Font fallback, String text, int x, int y, int color) {

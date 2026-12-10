@@ -20,6 +20,8 @@ public final class VoidTextInput extends EditBox {
 	private int lastLayoutCursor = -1;
 	private int lastLayoutWidth = -1;
 	private boolean lastLayoutMonospace;
+	private int selectionPosition;
+	private boolean editable = true;
 
 	public VoidTextInput(Font font, int x, int y, int width, int height, Component message) {
 		super(font, x, y, width, height, message);
@@ -34,6 +36,18 @@ public final class VoidTextInput extends EditBox {
 	public void setUiTextColor(int color) {
 		this.uiTextColor = color;
 		super.setTextColor(color);
+	}
+
+	@Override
+	public void setHighlightPos(int position) {
+		super.setHighlightPos(position);
+		this.selectionPosition = clampPosition(this.getValue(), position);
+	}
+
+	@Override
+	public void setEditable(boolean editable) {
+		super.setEditable(editable);
+		this.editable = editable;
 	}
 
 	public void setMonospace(boolean monospace) {
@@ -55,7 +69,7 @@ public final class VoidTextInput extends EditBox {
 		int availableWidth = Math.max(0, this.getWidth() - 2);
 		String value = this.getValue();
 		int cursor = clampPosition(value, this.getCursorPosition());
-		int selection = clampPosition(value, this.getHighlightPos());
+		int selection = clampPosition(value, this.selectionPosition);
 		this.updateDisplayStart(value, cursor, availableWidth);
 
 		if (availableWidth <= 0) {
@@ -64,7 +78,7 @@ public final class VoidTextInput extends EditBox {
 
 		int visibleEnd = this.findVisibleEnd(value, this.displayStart, availableWidth);
 		String visible = value.substring(this.displayStart, visibleEnd);
-		int color = this.isEditable() ? this.uiTextColor : 0xFF8994A3;
+		int color = this.editable ? this.uiTextColor : 0xFF8994A3;
 
 		graphics.enableScissor(textX, textY - 1, textX + availableWidth, textY + 9);
 		try {
@@ -84,7 +98,7 @@ public final class VoidTextInput extends EditBox {
 
 				this.drawText(graphics, visible, textX, textY, color);
 
-				if (this.isFocused() && this.isEditable() && selectionStart == selectionEnd
+				if (this.isFocused() && this.editable && selectionStart == selectionEnd
 						&& (System.currentTimeMillis() / 500L) % 2L == 0L) {
 					int caretX = textX + this.textWidth(
 							value.substring(this.displayStart, Math.max(this.displayStart, cursor)));
@@ -100,7 +114,17 @@ public final class VoidTextInput extends EditBox {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		boolean handled = super.mouseClicked(event, doubled);
 		if (handled && event.button() == 0 && this.isFocused()) {
-			this.setCursorPosition(this.cursorAt(event.x()));
+			int clicked = this.cursorAt(event.x());
+			if (doubled) {
+				String value = this.getValue();
+				this.setHighlightPos(wordStart(value, clicked));
+				this.setCursorPosition(wordEnd(value, clicked));
+			} else {
+				this.setCursorPosition(clicked);
+				if (!event.hasShiftDown()) {
+					this.setHighlightPos(clicked);
+				}
+			}
 		}
 		return handled;
 	}
@@ -209,6 +233,28 @@ public final class VoidTextInput extends EditBox {
 				return index;
 			}
 			index = next;
+		}
+		return end;
+	}
+
+	private static int wordStart(String value, int position) {
+		int start = clampPosition(value, position);
+		while (start > 0 && value.charAt(start - 1) == ' ') {
+			start--;
+		}
+		while (start > 0 && value.charAt(start - 1) != ' ') {
+			start--;
+		}
+		return start;
+	}
+
+	private static int wordEnd(String value, int position) {
+		int end = clampPosition(value, position);
+		while (end < value.length() && value.charAt(end) == ' ') {
+			end++;
+		}
+		while (end < value.length() && value.charAt(end) != ' ') {
+			end++;
 		}
 		return end;
 	}
