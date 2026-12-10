@@ -108,11 +108,11 @@ final class InfoTab extends DashboardTab {
 		ctx.blit(RenderPipelines.GUI_TEXTURED, EMBLEM_TEX, x + 9, y + 14, 0.0F, 0.0F, 26, 26, 64, 64, 64, 64);
 
 		int infoX = x + 42;
-		ctx.drawString(textRenderer, "VOID CLIENT", infoX, y + 7, CrimsonTheme.TEXT_PRIMARY);
-		int titleW = textRenderer.width("VOID CLIENT");
-		CrimsonTheme.drawBadge(ctx, textRenderer, infoX + titleW + 6, y + 5, MOD_VERSION,
+		VoidTypography.drawBold(ctx, textRenderer, "VOID CLIENT", infoX, y + 7, CrimsonTheme.TEXT_PRIMARY);
+		int titleW = VoidTypography.boldWidth(textRenderer, "VOID CLIENT");
+		CrimsonTheme.drawBadge(ctx, textRenderer, infoX + titleW + 6, y + 5, VoidTypography.mono(MOD_VERSION),
 				0x38FFB838, CrimsonTheme.GOLD, CrimsonTheme.GOLD);
-		int verW = textRenderer.width(MOD_VERSION) + 10;
+		int verW = VoidTypography.monoWidth(textRenderer, MOD_VERSION) + 10;
 		if (infoX + titleW + verW + 76 < x + w) {
 			CrimsonTheme.drawBadge(ctx, textRenderer, infoX + titleW + verW + 10, y + 5, "MC " + VoidMod.MC_VERSION + " · Fabric",
 					CrimsonTheme.BG_INPUT, CrimsonTheme.BORDER_SUBTLE, CrimsonTheme.TEXT_SECONDARY);
@@ -132,9 +132,9 @@ final class InfoTab extends DashboardTab {
 		addClippedClick(enX, langY, langBtnW, langBtnH, clipTop, clipBot, () -> infoLangIndonesian = false);
 
 		String devLabel = (infoLangIndonesian ? "Developer: " : "Developer: ") + DEVELOPER_NAME;
-		ctx.drawString(textRenderer, trimToWidth(devLabel, w - 50), infoX, y + 22, CrimsonTheme.GOLD);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(devLabel, w - 50), infoX, y + 22, CrimsonTheme.GOLD);
 		String repoLine = "GitHub: axellpemula/Mod-Minecraft-Java  ·  GPL-3.0";
-		ctx.drawString(textRenderer, trimToWidth(repoLine, w - 50), infoX, y + 35, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(repoLine, w - 50), infoX, y + 35, CrimsonTheme.TEXT_MUTED);
 		y += heroH + 6;
 
 		CrimsonTheme.drawSectionHeader(ctx, textRenderer, x, y, w,
@@ -193,21 +193,21 @@ final class InfoTab extends DashboardTab {
 				continue;
 			}
 
-			List<FormattedCharSequence> wrapped = textRenderer.split(Component.literal(desc), descMaxW);
+			List<FormattedCharSequence> wrapped = textRenderer.split(VoidTypography.ui(Component.literal(desc)), descMaxW);
 			int cardH = 24 + wrapped.size() * 10 + 5;
 			boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, cardH);
 			CrimsonTheme.drawCard(ctx, x, y, w, cardH, hov, entry.accentColor());
 
 			// Title + Category Badge
-			int catW = textRenderer.width(entry.category()) + 10;
-			ctx.drawString(textRenderer, trimToWidth(entry.title(), w - catW - 20), x + 9, y + 8, CrimsonTheme.TEXT_PRIMARY);
+			int catW = VoidTypography.width(textRenderer, entry.category()) + 10;
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(entry.title(), w - catW - 20), x + 9, y + 8, CrimsonTheme.TEXT_PRIMARY);
 			CrimsonTheme.drawBadge(ctx, textRenderer, x + w - catW - 6, y + 5, entry.category(),
 					CrimsonTheme.withAlpha(entry.accentColor(), 42), entry.accentColor(), entry.accentColor());
 
 			// Wrapped Feature Description Lines
 			int lineY = y + 23;
 			for (FormattedCharSequence line : wrapped) {
-				ctx.drawString(textRenderer, line, x + 9, lineY, CrimsonTheme.TEXT_SECONDARY);
+				VoidTypography.draw(ctx, textRenderer, line, x + 9, lineY, CrimsonTheme.TEXT_SECONDARY);
 				lineY += 10;
 			}
 			y += cardH + 4;
@@ -217,9 +217,9 @@ final class InfoTab extends DashboardTab {
 
 	private void drawKeybindInfoChip(GuiGraphics ctx, int x, int y, int w, String keyBadge, String label) {
 		CrimsonTheme.drawCard(ctx, x, y, w, 20, false, CrimsonTheme.CRIMSON_DARK);
-		int kw = textRenderer.width(keyBadge) + 8;
-		CrimsonTheme.drawBadge(ctx, textRenderer, x + 6, y + 3, keyBadge,
+		int kw = VoidTypography.monoWidth(textRenderer, keyBadge) + 8;
+		CrimsonTheme.drawBadge(ctx, textRenderer, x + 6, y + 3, VoidTypography.mono(keyBadge),
 				0x38FFB838, CrimsonTheme.GOLD, CrimsonTheme.GOLD);
-		ctx.drawString(textRenderer, trimToWidth(label, w - kw - 14), x + kw + 10, y + 6, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(label, w - kw - 14), x + kw + 10, y + 6, CrimsonTheme.TEXT_PRIMARY);
 	}
 }

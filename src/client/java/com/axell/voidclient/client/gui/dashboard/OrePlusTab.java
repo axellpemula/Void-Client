@@ -51,7 +51,7 @@ final class OrePlusTab extends DashboardTab {
 				boolean on = Boolean.TRUE.equals(s.ores.getOrDefault(key, true));
 				boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, cx, y, half, 20);
 				CrimsonTheme.drawCard(ctx, cx, y, half, 20, hov, on ? CrimsonTheme.CRIMSON : 0);
-				ctx.drawString(textRenderer, formatIdLabel(key), cx + 7, y + 6, on ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, textRenderer, formatIdLabel(key), cx + 7, y + 6, on ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED);
 				CrimsonTheme.drawPillSwitch(ctx, cx + half - 34, y + 3, on, hov);
 				addClippedClick(cx, y, half, 20, clipTop, clipBot, () -> {
 					JsonObject o = new JsonObject();

@@ -108,18 +108,18 @@ final class UpgraderTab extends DashboardTab {
 				: (liveChance >= 70.0 ? CrimsonTheme.EMERALD : (liveChance >= 30.0 ? CrimsonTheme.GOLD : CrimsonTheme.CRIMSON_BRIGHT));
 		String inLabel = activeOffer == null ? "Empty Bag" : (s.upgraderAmount + "x " + offerSample.getHoverName().getString());
 		String matchupLine = inLabel + "  ➔  " + targetPreview.getHoverName().getString();
-		ctx.drawString(textRenderer, trimToWidth(matchupLine, midW), midX, y + 6, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(matchupLine, midW), midX, y + 6, CrimsonTheme.TEXT_PRIMARY);
 
 		int pulseAlpha = 155 + (int) (100 * (0.5 + 0.5 * Math.sin(now * 0.006)));
 		drawRuneDiamond(ctx, midX + 3, y + 20, 3,
 				withAlpha(fullPityReady ? CrimsonTheme.GOLD : CrimsonTheme.AMETHYST, pulseAlpha), CrimsonTheme.GOLD);
 		String chanceHeadline = fullPityReady ? "☀ Win Rate: 100%" : ("Win Rate: " + liveChance + "%");
-		ctx.drawString(textRenderer, trimToWidth(chanceHeadline, midW - 10), midX + 10, y + 16, chanceColor);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(chanceHeadline, midW - 10), midX + 10, y + 16, chanceColor);
 
 		String bonusLine = hasEnchantsToInherit
 				? "✦ Keeps Enchantments"
 				: ("Fail: +" + failXp + " XP · +" + estPityGain + "% Pity");
-		ctx.drawString(textRenderer, trimToWidth(bonusLine, midW), midX, y + 26,
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(bonusLine, midW), midX, y + 26,
 				hasEnchantsToInherit ? CrimsonTheme.EMERALD : CrimsonTheme.TEXT_SECONDARY);
 
 		if (hasLastRecap) {
@@ -134,7 +134,7 @@ final class UpgraderTab extends DashboardTab {
 			int footerColor = s.upgraderWon
 					? (s.upgraderPityTriggered ? CrimsonTheme.GOLD : CrimsonTheme.EMERALD)
 					: CrimsonTheme.CRIMSON_BRIGHT;
-			ctx.drawString(textRenderer, trimToWidth(footerTxt, pillW - 10), pillX + 5, pillY + 3, footerColor);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(footerTxt, pillW - 10), pillX + 5, pillY + 3, footerColor);
 		}
 		y += cardH + 5;
 
@@ -146,7 +146,7 @@ final class UpgraderTab extends DashboardTab {
 		String pityLeftLabel = fullPityReady
 				? "☀ PITY READY · 100%"
 				: (softPityActive ? ("🔥 SOFT PITY · " + s.upgraderPity + "%") : ("✦ PITY · " + s.upgraderPity + "%"));
-		ctx.drawString(textRenderer, pityLeftLabel, x + 8, y + 5,
+		VoidTypography.draw(ctx, textRenderer, pityLeftLabel, x + 8, y + 5,
 				fullPityReady ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_PRIMARY);
 
 		String pityRightTag;
@@ -161,9 +161,9 @@ final class UpgraderTab extends DashboardTab {
 			pityRightTag = "";
 			pityRightCol = CrimsonTheme.TEXT_MUTED;
 		}
-		int prw = textRenderer.width(pityRightTag);
-		if (!pityRightTag.isEmpty() && x + w - prw - 8 > x + textRenderer.width(pityLeftLabel) + 14) {
-			ctx.drawString(textRenderer, pityRightTag, x + w - prw - 8, y + 5, pityRightCol);
+		int prw = VoidTypography.width(textRenderer, pityRightTag);
+		if (!pityRightTag.isEmpty() && x + w - prw - 8 > x + VoidTypography.width(textRenderer, pityLeftLabel) + 14) {
+			VoidTypography.draw(ctx, textRenderer, pityRightTag, x + w - prw - 8, y + 5, pityRightCol);
 		}
 
 		drawArcanePityBar(ctx, x + 8, y + 17, w - 16, 8, s.upgraderPity, now);
@@ -219,7 +219,7 @@ final class UpgraderTab extends DashboardTab {
 		int cols = Math.max(1, (w + gap) / (cell + gap));
 
 		if (bagOffers.isEmpty()) {
-			ctx.drawString(textRenderer, "Inventory empty.", x + 4, y + 4, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "Inventory empty.", x + 4, y + 4, CrimsonTheme.TEXT_MUTED);
 			y += 18;
 		} else {
 			int col = 0;
@@ -235,7 +235,8 @@ final class UpgraderTab extends DashboardTab {
 				ctx.renderItem(iconStack, gx + 3, gy + 3);
 				if (bo.totalCount() > 1) {
 					String cntStr = bo.totalCount() > 99 ? "99+" : String.valueOf(bo.totalCount());
-					ctx.drawString(textRenderer, cntStr, gx + cell - textRenderer.width(cntStr) - 1, gy + cell - 9, 0xFFFFFFFF);
+					VoidTypography.drawMono(ctx, textRenderer, cntStr,
+							gx + cell - VoidTypography.monoWidth(textRenderer, cntStr) - 1, gy + cell - 9, 0xFFFFFFFF);
 				}
 				if (bo.enchantCount() > 0) {
 					CrimsonTheme.drawCircle(ctx, gx + cell - 3.5F, gy + 3.5F, 1.7F, CrimsonTheme.EMERALD);
@@ -707,10 +708,10 @@ final class UpgraderTab extends DashboardTab {
 				int tagCol = winCard ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_MUTED;
 				GuiCompat.push(ctx);
 				float tagScale = 0.66F;
-				float tw = this.textRenderer.width(tag) * tagScale;
+				float tw = VoidTypography.width(this.textRenderer, tag) * tagScale;
 				GuiCompat.translate(ctx, cardCx - tw * 0.5F, cy0 + cardH - 11.0F);
 				GuiCompat.scale(ctx, tagScale, tagScale);
-				ctx.drawString(this.textRenderer, tag, 0, 0, tagCol);
+				VoidTypography.draw(ctx, this.textRenderer, tag, 0, 0, tagCol);
 				GuiCompat.pop(ctx);
 			}
 
@@ -855,10 +856,10 @@ final class UpgraderTab extends DashboardTab {
 					? "☀ Pity: 100% READY"
 					: String.format(Locale.ROOT, "✦ Pity: %.1f%%", displayPity);
 			String pityRight = maxPityNow ? "Guaranteed" : ("Streak " + s.upgraderFailStreak);
-			ctx.drawString(this.textRenderer, pityLeft, viewX, pityLblY,
+			VoidTypography.draw(ctx, this.textRenderer, pityLeft, viewX, pityLblY,
 					maxPityNow ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_SECONDARY);
-			ctx.drawString(this.textRenderer, pityRight,
-					viewX + viewW - this.textRenderer.width(pityRight), pityLblY,
+			VoidTypography.draw(ctx, this.textRenderer, pityRight,
+					viewX + viewW - VoidTypography.width(this.textRenderer, pityRight), pityLblY,
 					maxPityNow ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_MUTED);
 
 			drawArcanePityBar(ctx, viewX, pityLblY + 11, viewW, 7, displayPity, now);
@@ -1009,7 +1010,7 @@ final class UpgraderTab extends DashboardTab {
 	}
 
 	private void drawCenteredText(GuiGraphics ctx, String text, int centerX, int y, int color) {
-		ctx.drawString(this.textRenderer, text, centerX - this.textRenderer.width(text) / 2, y, color);
+		VoidTypography.draw(ctx, this.textRenderer, text, centerX - VoidTypography.width(this.textRenderer, text) / 2, y, color);
 	}
 
 	private static void drawRuneDiamond(GuiGraphics ctx, int cx, int cy, int radius, int coreColor, int glowColor) {

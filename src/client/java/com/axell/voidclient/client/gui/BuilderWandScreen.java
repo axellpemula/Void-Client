@@ -20,7 +20,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -87,7 +86,7 @@ public class BuilderWandScreen extends Screen {
 	private boolean draggingTurntable = false;
 	private int turntableBoxX, turntableBoxY, turntableBoxW, turntableBoxH;
 
-	private EditBox searchInput;
+	private VoidTextInput searchInput;
 	private String searchQuery = "";
 	private final List<ClickZone> clickZones = new ArrayList<>();
 	private ItemStack hoveredTooltipStack = ItemStack.EMPTY;
@@ -131,11 +130,11 @@ public class BuilderWandScreen extends Screen {
 		int searchY = this.panelY + this.headerH + 44;
 		int searchW = Math.max(80, this.catalogW - 64);
 
-		this.searchInput = new EditBox(this.font, searchX, searchY, searchW, 12, Component.literal("Search"));
+		this.searchInput = new VoidTextInput(this.font, searchX, searchY, searchW, 12, Component.literal("Search"));
 		this.searchInput.setMaxLength(80);
 		this.searchInput.setBordered(false);
-		this.searchInput.setTextColor(0xFFFFFFFF);
-		this.searchInput.setHint(Component.literal(langIndonesian ? "Cari struktur..." : "Search structures...")
+		this.searchInput.setUiTextColor(0xFFFFFFFF);
+		this.searchInput.setUiHint(Component.literal(langIndonesian ? "Cari struktur..." : "Search structures...")
 				.withStyle(ChatFormatting.DARK_GRAY));
 		this.searchInput.setValue(this.searchQuery);
 		this.searchInput.setResponder(val -> {
@@ -226,8 +225,8 @@ public class BuilderWandScreen extends Screen {
 
 		String title = "HOUSE BUILDER";
 		String sub = HouseBuilderCatalog.size() + (langIndonesian ? " Struktur" : " Structures");
-		ctx.drawString(this.font, title, panelX + 34, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
-		ctx.drawString(this.font, sub, panelX + 34, panelY + 18, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, title, panelX + 34, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, this.font, sub, panelX + 34, panelY + 18, CrimsonTheme.TEXT_MUTED);
 
 		// Close button
 		int closeX = panelX + panelW - 24;
@@ -245,14 +244,14 @@ public class BuilderWandScreen extends Screen {
 		clickZones.add(new ClickZone(langX, closeY, langW, 18, () -> {
 			langIndonesian = !langIndonesian;
 			if (this.searchInput != null) {
-				this.searchInput.setHint(Component.literal(langIndonesian ? "Cari struktur..." : "Search structures...")
+				this.searchInput.setUiHint(Component.literal(langIndonesian ? "Cari struktur..." : "Search structures...")
 						.withStyle(ChatFormatting.DARK_GRAY));
 			}
 		}));
 
 		// 3D World Inspect Mode button
 		String inspectLbl = "3D View";
-		int inspectW = this.font.width(inspectLbl) + 14;
+		int inspectW = VoidTypography.width(this.font, inspectLbl) + 14;
 		int inspectX = langX - 5 - inspectW;
 		CrimsonTheme.drawButton(ctx, this.font, inspectX, closeY, inspectW, 18, inspectLbl,
 				0xFF1F7EA8, inRect(mx, my, inspectX, closeY, inspectW, 18));
@@ -266,7 +265,7 @@ public class BuilderWandScreen extends Screen {
 
 		// Blueprint Scanner Shortcut Button
 		String scanLbl = "📐 Scanner";
-		int scanW = this.font.width(scanLbl) + 12;
+		int scanW = VoidTypography.width(this.font, scanLbl) + 12;
 		int scanX = inspectX - 5 - scanW;
 		if (scanX > panelX + 160) {
 			CrimsonTheme.drawSubtleButton(ctx, this.font, scanX, closeY, scanW, 18, scanLbl, false,
@@ -333,10 +332,10 @@ public class BuilderWandScreen extends Screen {
 				String shortLbl = shortSubLabel(subId, w);
 				GuiCompat.push(ctx);
 				float sc = 0.78F;
-				float tw = this.font.width(shortLbl) * sc;
+				float tw = VoidTypography.width(this.font, shortLbl) * sc;
 				GuiCompat.translate(ctx, sx + (w - tw) * 0.5F, subY + 3.5F);
 				GuiCompat.scale(ctx, sc, sc);
-				ctx.drawString(this.font, shortLbl, 0, 0,
+				VoidTypography.draw(ctx, this.font, shortLbl, 0, 0,
 						active ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
 				GuiCompat.pop(ctx);
 
@@ -351,7 +350,7 @@ public class BuilderWandScreen extends Screen {
 			int barW = cw - btnW - 4;
 			CrimsonTheme.drawRoundedRect(ctx, cx, subY, barW, 14, 3.5F, CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 150));
 			String custDesc = langIndonesian ? "Blueprint Kustom" : "Custom Blueprints";
-			ctx.drawString(this.font, trimToWidth(custDesc, barW - 10), cx + 6, subY + 3, 0xFF8CD8FF);
+			VoidTypography.draw(ctx, this.font, trimToWidth(custDesc, barW - 10), cx + 6, subY + 3, 0xFF8CD8FF);
 
 			String openSc = s.builderHasScanner ? "📐 Scanner" : "📐 +Scanner";
 			CrimsonTheme.drawButton(ctx, this.font, cx + barW + 4, subY, btnW, 14, openSc, 0xFF0E7490,
@@ -367,7 +366,7 @@ public class BuilderWandScreen extends Screen {
 		} else {
 			CrimsonTheme.drawRoundedRect(ctx, cx, subY, cw, 14, 3.5F, CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 150));
 			String natDesc = langIndonesian ? "Pohon, Taman & Alam" : "Trees & Nature";
-			ctx.drawString(this.font, trimToWidth(natDesc, cw - 12), cx + 6, subY + 3, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.font, trimToWidth(natDesc, cw - 12), cx + 6, subY + 3, CrimsonTheme.TEXT_MUTED);
 		}
 
 		// 3. Search Bar Frame
@@ -376,17 +375,17 @@ public class BuilderWandScreen extends Screen {
 		CrimsonTheme.drawRoundedRect(ctx, cx, searchBoxY, cw, 18, 4.5F, CrimsonTheme.BG_INPUT);
 		CrimsonTheme.drawRoundedOutline(ctx, cx, searchBoxY, cw, 18, 4.5F, 0.55F,
 				(searchInput != null && searchInput.isFocused()) ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(this.font, "⌕", cx + 5, searchBoxY + 5, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, "⌕", cx + 5, searchBoxY + 5, CrimsonTheme.TEXT_MUTED);
 
 		if (this.searchInput != null && this.searchInput.isVisible()) {
 			this.searchInput.setX(cx + 15);
 			this.searchInput.setY(searchBoxY + 5);
 			this.searchInput.setWidth(Math.max(60, cw - 52));
-			this.searchInput.render(ctx, mx, my, delta);
+			this.searchInput.renderCustom(ctx, mx, my, delta);
 		}
 		String countStr = String.valueOf(filtered.size());
-		ctx.drawString(this.font, countStr,
-				cx + cw - this.font.width(countStr) - 6, searchBoxY + 5, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.drawMono(ctx, this.font, countStr,
+				cx + cw - VoidTypography.monoWidth(this.font, countStr) - 6, searchBoxY + 5, CrimsonTheme.TEXT_SECONDARY);
 
 		// 4. Scrollable Structure Cards List
 		int listTop = searchBoxY + 22;
@@ -405,8 +404,8 @@ public class BuilderWandScreen extends Screen {
 
 		if (filtered.isEmpty()) {
 			String empty = langIndonesian ? "Tidak ada struktur cocok." : "No matching structures.";
-			ctx.drawString(this.font, empty,
-					cx + (cw - this.font.width(empty)) / 2, listTop + 22, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.font, empty,
+					cx + (cw - VoidTypography.width(this.font, empty)) / 2, listTop + 22, CrimsonTheme.TEXT_MUTED);
 		}
 
 		for (StructureEntry e : filtered) {
@@ -426,17 +425,19 @@ public class BuilderWandScreen extends Screen {
 				String dispName = e.displayName(langIndonesian);
 				String rawSub = e.displaySubGroup(langIndonesian);
 				String badge = !rawSub.isBlank() ? rawSub : capitalize(!e.subGroup.isEmpty() ? e.subGroup : e.category);
-				int badgeW = Math.round(this.font.width(badge) * 0.78F) + 8;
+				int badgeW = Math.round(VoidTypography.width(this.font, badge) * 0.78F) + 8;
 
-				ctx.drawString(this.font, trimToWidth(dispName, cw - badgeW - 18),
+				VoidTypography.draw(ctx, this.font, trimToWidth(dispName, cw - badgeW - 18),
 						cx + 9, curY + 4, selected ? 0xFFFFFFFF : CrimsonTheme.TEXT_PRIMARY);
 
 				String meta = e.sizeX + "x" + e.sizeY + "x" + e.sizeZ + " · " + formatCount(e.solidBlockCount)
 						+ (langIndonesian ? " blok" : " blocks");
+				meta = VoidTypography.trimMonoToWidth(this.font, meta,
+						Math.max(0, Math.round((cw - badgeW - 22) / 0.78F)));
 				GuiCompat.push(ctx);
 				GuiCompat.translate(ctx, cx + 9, curY + 15.5F);
 				GuiCompat.scale(ctx, 0.78F, 0.78F);
-				ctx.drawString(this.font, meta, 0, 0, CrimsonTheme.TEXT_MUTED);
+				VoidTypography.drawMono(ctx, this.font, meta, 0, 0, CrimsonTheme.TEXT_MUTED);
 				GuiCompat.pop(ctx);
 
 				// Right theme badge
@@ -446,7 +447,7 @@ public class BuilderWandScreen extends Screen {
 				GuiCompat.push(ctx);
 				GuiCompat.translate(ctx, bx + 4, by + 3.0F);
 				GuiCompat.scale(ctx, 0.78F, 0.78F);
-				ctx.drawString(this.font, badge, 0, 0, accent);
+				VoidTypography.draw(ctx, this.font, badge, 0, 0, accent);
 				GuiCompat.pop(ctx);
 
 				final String targetId = e.id;
@@ -500,23 +501,23 @@ public class BuilderWandScreen extends Screen {
 		int rotSz = HouseBuilderCatalog.rotatedSizeZ(entry, rot);
 
 		String nameTitle = trimToWidth(entry.displayName(langIndonesian), rw - 52);
-		ctx.drawString(this.font, nameTitle, rx + 6, curY + 5, 0xFFF4FAFF);
+		VoidTypography.draw(ctx, this.font, nameTitle, rx + 6, curY + 5, 0xFFF4FAFF);
 		String dimLabel = rotSx + "x" + entry.sizeY + "x" + rotSz + " · " + formatCount(entry.solidBlockCount) + " blk";
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, rx + 6, curY + 15.5F);
 		GuiCompat.scale(ctx, 0.76F, 0.76F);
-		ctx.drawString(this.font, dimLabel, 0, 0, 0xFF8CD8FF);
+		VoidTypography.drawMono(ctx, this.font, dimLabel, 0, 0, 0xFF8CD8FF);
 		GuiCompat.pop(ctx);
 
 		// Rotate +90° corner chip inside viewport
 		String rotChip = "↻ " + rot + "°";
-		int rotW = this.font.width(rotChip) + 10;
+		int rotW = VoidTypography.monoWidth(this.font, rotChip) + 10;
 		int rotX = rx + rw - rotW - 4;
 		int rotY = curY + 4;
 		boolean rotHov = inRect(mx, my, rotX, rotY, rotW, 15);
 		CrimsonTheme.drawRoundedRect(ctx, rotX, rotY, rotW, 15, 4.0F, rotHov ? 0xDD1E3A52 : 0xAA0C1B28);
 		CrimsonTheme.drawRoundedOutline(ctx, rotX, rotY, rotW, 15, 4.0F, 0.5F, 0xAA58A6FF);
-		ctx.drawString(this.font, rotChip, rotX + 5, rotY + 4, 0xFFE6F4FF);
+		VoidTypography.drawMono(ctx, this.font, rotChip, rotX + 5, rotY + 4, 0xFFE6F4FF);
 		clickZones.add(new ClickZone(rotX, rotY, rotW, 15, () -> {
 			JsonObject o = new JsonObject();
 			o.addProperty("delta", 90);
@@ -525,10 +526,10 @@ public class BuilderWandScreen extends Screen {
 
 		String dragHint = langIndonesian ? "Seret 3D" : "Drag 3D";
 		GuiCompat.push(ctx);
-		float dhw = this.font.width(dragHint) * 0.72F;
+		float dhw = VoidTypography.width(this.font, dragHint) * 0.72F;
 		GuiCompat.translate(ctx, rx + rw - dhw - 5, curY + viewH - 10.0F);
 		GuiCompat.scale(ctx, 0.72F, 0.72F);
-		ctx.drawString(this.font, dragHint, 0, 0, 0x9994B4CC);
+		VoidTypography.draw(ctx, this.font, dragHint, 0, 0, 0x9994B4CC);
 		GuiCompat.pop(ctx);
 
 		curY += viewH + 5;
@@ -576,7 +577,7 @@ public class BuilderWandScreen extends Screen {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, rx + 5, curY + 4.5F);
 		GuiCompat.scale(ctx, 0.78F, 0.78F);
-		ctx.drawString(this.font, spdLabel, 0, 0, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, this.font, spdLabel, 0, 0, CrimsonTheme.TEXT_SECONDARY);
 		GuiCompat.pop(ctx);
 
 		int spdStart = rx + 48;
@@ -594,10 +595,10 @@ public class BuilderWandScreen extends Screen {
 			CrimsonTheme.drawRoundedRect(ctx, sxCursor, curY + 2, bw, 12, 3.0F, bg);
 			GuiCompat.push(ctx);
 			float sc = 0.75F;
-			float tw = this.font.width(spdNames[i]) * sc;
+			float tw = VoidTypography.width(this.font, spdNames[i]) * sc;
 			GuiCompat.translate(ctx, sxCursor + (bw - tw) * 0.5F, curY + 4.8F);
 			GuiCompat.scale(ctx, sc, sc);
-			ctx.drawString(this.font, spdNames[i], 0, 0, sel ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, this.font, spdNames[i], 0, 0, sel ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
 			GuiCompat.pop(ctx);
 
 			clickZones.add(new ClickZone(sxCursor, curY + 2, bw, 12, () -> {
@@ -668,19 +669,19 @@ public class BuilderWandScreen extends Screen {
 					String countBadge = isInv ? (formatCount(have) + " of " + formatCount(need)) : ("x" + formatCount(need));
 					int countCol = !isInv ? CrimsonTheme.TEXT_SECONDARY
 							: (have >= need ? 0xFF23D17B : (have > 0 ? 0xFFFFB838 : 0xFFFF5C77));
-					int countW = Math.round(this.font.width(countBadge) * 0.78F);
+					int countW = Math.round(VoidTypography.monoWidth(this.font, countBadge) * 0.78F);
 
 					String itemName = trimToWidth(stack.getHoverName().getString(), rw - countW - 30);
 					GuiCompat.push(ctx);
 					GuiCompat.translate(ctx, rx + 22, myCursor + 5.0F);
 					GuiCompat.scale(ctx, 0.78F, 0.78F);
-					ctx.drawString(this.font, itemName, 0, 0, CrimsonTheme.TEXT_PRIMARY);
+					VoidTypography.draw(ctx, this.font, itemName, 0, 0, CrimsonTheme.TEXT_PRIMARY);
 					GuiCompat.pop(ctx);
 
 					GuiCompat.push(ctx);
 					GuiCompat.translate(ctx, rx + rw - countW - 6, myCursor + 5.0F);
 					GuiCompat.scale(ctx, 0.78F, 0.78F);
-					ctx.drawString(this.font, countBadge, 0, 0, countCol);
+					VoidTypography.drawMono(ctx, this.font, countBadge, 0, 0, countCol);
 					GuiCompat.pop(ctx);
 				}
 				myCursor += mRowH;
@@ -778,7 +779,7 @@ public class BuilderWandScreen extends Screen {
 				? ("(" + s.builderPreviewX + ", " + s.builderPreviewY + ", " + s.builderPreviewZ + ") · " + rot + "°")
 				: (langIndonesian ? "Belum dipasang" : "No anchor yet");
 		String infoLine = "✦ " + dispName + " · " + rx + "x" + ry + "x" + rz + " · " + anchorText;
-		ctx.drawString(this.font, trimToWidth(infoLine, barW - 185), barX + 10, barY + 7, 0xFFF2FAFF);
+		VoidTypography.draw(ctx, this.font, trimToWidth(infoLine, barW - 185), barX + 10, barY + 7, 0xFFF2FAFF);
 
 		// Top-right controls on Inspect Bar: Mode Toggle + Studio + Close
 		int closeX = barX + barW - 24;
@@ -788,7 +789,7 @@ public class BuilderWandScreen extends Screen {
 		clickZones.add(new ClickZone(closeX, topBtnY, 18, 16, this::onClose));
 
 		String studioLbl = langIndonesian ? "⬅ Katalog" : "⬅ Catalog";
-		int studioW = this.font.width(studioLbl) + 12;
+		int studioW = VoidTypography.width(this.font, studioLbl) + 12;
 		int studioX = closeX - 4 - studioW;
 		CrimsonTheme.drawSubtleButton(ctx, this.font, studioX, topBtnY, studioW, 16, studioLbl, true,
 				inRect(mx, my, studioX, topBtnY, studioW, 16));
@@ -798,7 +799,7 @@ public class BuilderWandScreen extends Screen {
 		}));
 
 		String srcLbl = s.builderConsumeInventory ? "🎒 Bag" : "✦ Free";
-		int srcW = this.font.width(srcLbl) + 12;
+		int srcW = VoidTypography.width(this.font, srcLbl) + 12;
 		int srcX = studioX - 4 - srcW;
 		CrimsonTheme.drawSubtleButton(ctx, this.font, srcX, topBtnY, srcW, 16, srcLbl,
 				!s.builderConsumeInventory, inRect(mx, my, srcX, topBtnY, srcW, 16));
@@ -854,7 +855,7 @@ public class BuilderWandScreen extends Screen {
 	}
 
 	private int addInspectBtn(GuiGraphics ctx, int x, int y, String label, int mx, int my, Runnable onClick) {
-		int w = Math.max(20, this.font.width(label) + 9);
+		int w = Math.max(20, VoidTypography.width(this.font, label) + 9);
 		CrimsonTheme.drawSubtleButton(ctx, this.font, x, y, w, 20, label, false, inRect(mx, my, x, y, w, 20));
 		clickZones.add(new ClickZone(x, y, w, 20, onClick));
 		return x + w + 3;
@@ -981,13 +982,13 @@ public class BuilderWandScreen extends Screen {
 		long left = s.toastExpireMs - now;
 		float alpha = left < 450L ? (left / 450.0F) : 1.0F;
 		int a = Mth.clamp(Math.round(alpha * 238.0F), 0, 238);
-		int tw = this.font.width(s.toastText) + 22;
+		int tw = VoidTypography.width(this.font, s.toastText) + 22;
 		int tx = (this.width - tw) / 2;
 		int ty = s.builderInspectMode ? 12 : Math.max(4, panelY - 22);
 		int border = s.toastOk ? CrimsonTheme.withAlpha(0xFF23D17B, a) : CrimsonTheme.withAlpha(0xFFFF4264, a);
 		CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw, 18, 5.0F, CrimsonTheme.withAlpha(0xFF09131D, a));
 		CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw, 18, 5.0F, 0.6F, border);
-		ctx.drawString(this.font, s.toastText, tx + 11, ty + 5,
+		VoidTypography.draw(ctx, this.font, s.toastText, tx + 11, ty + 5,
 				CrimsonTheme.withAlpha(s.toastOk ? 0xFFE6FFF4 : 0xFFFFE6EA, a));
 	}
 
@@ -1177,10 +1178,7 @@ public class BuilderWandScreen extends Screen {
 	}
 
 	private String trimToWidth(String text, int maxW) {
-		if (maxW <= 8 || this.font.width(text) <= maxW) {
-			return text;
-		}
-		return this.font.plainSubstrByWidth(text, maxW - 6) + "..";
+		return VoidTypography.trimToWidth(this.font, text, maxW);
 	}
 
 	private void addClippedClick(int x, int y, int w, int h, int clipTop, int clipBot, Runnable action) {

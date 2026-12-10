@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -44,7 +43,7 @@ public class BlueprintScannerScreen extends Screen {
 	private final int headerH = 32;
 	private int leftW;
 
-	private EditBox nameInput;
+	private VoidTextInput nameInput;
 	private String blueprintName = "";
 	private double listScroll = 0.0;
 	private double targetListScroll = 0.0;
@@ -88,11 +87,11 @@ public class BlueprintScannerScreen extends Screen {
 		int ny = this.panelY + this.panelH - 52;
 		int nw = Math.max(80, this.leftW - 28);
 
-		this.nameInput = new EditBox(this.font, nx, ny, nw, 12, Component.literal("Blueprint Name"));
+		this.nameInput = new VoidTextInput(this.font, nx, ny, nw, 12, Component.literal("Blueprint Name"));
 		this.nameInput.setMaxLength(42);
 		this.nameInput.setBordered(false);
-		this.nameInput.setTextColor(0xFFFFFFFF);
-		this.nameInput.setHint(Component.literal(langIndonesian ? "Nama blueprint..." : "Blueprint name...")
+		this.nameInput.setUiTextColor(0xFFFFFFFF);
+		this.nameInput.setUiHint(Component.literal(langIndonesian ? "Nama blueprint..." : "Blueprint name...")
 				.withStyle(ChatFormatting.DARK_GRAY));
 		this.nameInput.setValue(this.blueprintName);
 		this.nameInput.setResponder(val -> this.blueprintName = val == null ? "" : val);
@@ -136,8 +135,8 @@ public class BlueprintScannerScreen extends Screen {
 
 			String title = "BLUEPRINT SCANNER";
 			String sub = langIndonesian ? "Maks 64x64x64 · Lintas-Dunia" : "Max 64x64x64 · Cross-World";
-			ctx.drawString(this.font, title, panelX + 33, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
-			ctx.drawString(this.font, sub, panelX + 33, panelY + 18, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.font, title, panelX + 33, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, this.font, sub, panelX + 33, panelY + 18, CrimsonTheme.TEXT_MUTED);
 
 			// Header Right Buttons: [Builder] [EN/ID] [✕]
 			int closeX = panelX + panelW - 24;
@@ -153,13 +152,13 @@ public class BlueprintScannerScreen extends Screen {
 			clickZones.add(new ClickZone(langX, btnY, langW, 18, () -> {
 				langIndonesian = !langIndonesian;
 				if (this.nameInput != null) {
-					this.nameInput.setHint(Component.literal(langIndonesian ? "Nama blueprint..." : "Blueprint name...")
+					this.nameInput.setUiHint(Component.literal(langIndonesian ? "Nama blueprint..." : "Blueprint name...")
 							.withStyle(ChatFormatting.DARK_GRAY));
 				}
 			}));
 
 			String studioLbl = "Builder";
-			int studioW = this.font.width(studioLbl) + 14;
+			int studioW = VoidTypography.width(this.font, studioLbl) + 14;
 			int studioX = langX - 4 - studioW;
 			CrimsonTheme.drawButton(ctx, this.font, studioX, btnY, studioW, 18, studioLbl, 0xFF19A96B,
 					inRect(mouseX, mouseY, studioX, btnY, studioW, 18));
@@ -235,7 +234,7 @@ public class BlueprintScannerScreen extends Screen {
 		CrimsonTheme.drawRoundedRect(ctx, lx, curY, volW, 16, 4.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_CARD, 210));
 		CrimsonTheme.drawRoundedOutline(ctx, lx, curY, volW, 16, 4.0F, 0.5F,
 				bothSet ? CrimsonTheme.withAlpha(volCol, 150) : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(this.font, trimToWidth(volTxt, volW - 10), lx + 6, curY + 4, volCol);
+		VoidTypography.draw(ctx, this.font, trimToWidth(volTxt, volW - 10), lx + 6, curY + 4, volCol);
 
 		String clrLbl = langIndonesian ? "Reset" : "Clear";
 		CrimsonTheme.drawSubtleButton(ctx, this.font, lx + volW + 4, curY, clrW, 16, clrLbl, false,
@@ -250,12 +249,12 @@ public class BlueprintScannerScreen extends Screen {
 		CrimsonTheme.drawRoundedRect(ctx, lx, inputBoxY, lw, 18, 4.5F, CrimsonTheme.BG_INPUT);
 		CrimsonTheme.drawRoundedOutline(ctx, lx, inputBoxY, lw, 18, 4.5F, 0.55F,
 				(nameInput != null && nameInput.isFocused()) ? 0xFF2AE4FF : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(this.font, "✎", lx + 5, inputBoxY + 5, 0xFF2AE4FF);
+		VoidTypography.draw(ctx, this.font, "✎", lx + 5, inputBoxY + 5, 0xFF2AE4FF);
 		if (this.nameInput != null) {
 			this.nameInput.setX(lx + 16);
 			this.nameInput.setY(inputBoxY + 5);
 			this.nameInput.setWidth(Math.max(60, lw - 22));
-			this.nameInput.render(ctx, mx, my, delta);
+			this.nameInput.renderCustom(ctx, mx, my, delta);
 		}
 
 		String saveLbl = langIndonesian ? "💾 Simpan" : "💾 Save Blueprint";
@@ -279,12 +278,12 @@ public class BlueprintScannerScreen extends Screen {
 
 		int hereW = 38;
 		int textMaxW = w - hereW - 16;
-		ctx.drawString(this.font, badge, x + 8, y + 3, accent);
+		VoidTypography.draw(ctx, this.font, badge, x + 8, y + 3, accent);
 
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, x + 8, y + 13.0F);
 		GuiCompat.scale(ctx, 0.76F, 0.76F);
-		ctx.drawString(this.font, trimToWidth(val, Math.round(textMaxW / 0.76F)),
+		VoidTypography.draw(ctx, this.font, trimToWidth(val, Math.round(textMaxW / 0.76F)),
 				0, 0, set ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED);
 		GuiCompat.pop(ctx);
 
@@ -321,8 +320,8 @@ public class BlueprintScannerScreen extends Screen {
 
 			if (customs.isEmpty()) {
 				String empty1 = langIndonesian ? "Belum ada blueprint." : "No custom blueprints.";
-				ctx.drawString(this.font, empty1,
-						rx + (rw - this.font.width(empty1)) / 2, listTop + 22, CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, this.font, empty1,
+						rx + (rw - VoidTypography.width(this.font, empty1)) / 2, listTop + 22, CrimsonTheme.TEXT_MUTED);
 			}
 
 			for (StructureEntry e : customs) {
@@ -337,13 +336,13 @@ public class BlueprintScannerScreen extends Screen {
 					int useW = 42;
 					int textW = rw - delW - useW - 18;
 
-					ctx.drawString(this.font, trimToWidth(e.nameEn, textW),
+					VoidTypography.draw(ctx, this.font, trimToWidth(e.nameEn, textW),
 							rx + 7, curY + 5, CrimsonTheme.TEXT_PRIMARY);
 					String meta = e.sizeX + "x" + e.sizeY + "x" + e.sizeZ + " · " + e.solidBlockCount + " blk";
 					GuiCompat.push(ctx);
 					GuiCompat.translate(ctx, rx + 7, curY + 16.5F);
 					GuiCompat.scale(ctx, 0.76F, 0.76F);
-					ctx.drawString(this.font, meta, 0, 0, 0xFF8CD8FF);
+					VoidTypography.draw(ctx, this.font, meta, 0, 0, 0xFF8CD8FF);
 					GuiCompat.pop(ctx);
 
 					int delX = rx + rw - delW - 4;
@@ -409,13 +408,13 @@ public class BlueprintScannerScreen extends Screen {
 		}
 		float alpha = Math.min(1.0F, rem / 320.0F);
 		int a = Math.round(alpha * 235.0F);
-		int tw = this.font.width(s.toastText) + 22;
+		int tw = VoidTypography.width(this.font, s.toastText) + 22;
 		int tx = (this.width - tw) / 2;
 		int ty = Math.max(4, panelY - 21);
 		int border = s.toastOk ? CrimsonTheme.withAlpha(0xFF23D17B, a) : CrimsonTheme.withAlpha(0xFFFF4264, a);
 		CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw, 17, 5.0F, CrimsonTheme.withAlpha(0xFF09131D, a));
 		CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw, 17, 5.0F, 0.6F, border);
-		ctx.drawString(this.font, s.toastText, tx + 11, ty + 4,
+		VoidTypography.draw(ctx, this.font, s.toastText, tx + 11, ty + 4,
 				CrimsonTheme.withAlpha(s.toastOk ? 0xFFE6FFF4 : 0xFFFFE6EA, a));
 	}
 
@@ -519,10 +518,7 @@ public class BlueprintScannerScreen extends Screen {
 	}
 
 	private String trimToWidth(String text, int maxW) {
-		if (maxW <= 8 || this.font.width(text) <= maxW) {
-			return text;
-		}
-		return this.font.plainSubstrByWidth(text, maxW - 6) + "..";
+		return VoidTypography.trimToWidth(this.font, text, maxW);
 	}
 
 	private static boolean inRect(double mx, double my, int x, int y, int w, int h) {

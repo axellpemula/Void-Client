@@ -126,9 +126,9 @@ final class EnchantTab extends DashboardTab {
 			CrimsonTheme.drawCard(ctx, x, y, w, 22, hov, accent);
 
 			int nameColor = item.curse ? 0xFFFF6666 : (item.fitsHeld ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-			ctx.drawString(textRenderer, trimToWidth(item.name, w - 120), x + 7, y + 4, nameColor);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(item.name, w - 120), x + 7, y + 4, nameColor);
 			String sub = "Max " + EnchantFeature.toRoman(item.maxLevel);
-			ctx.drawString(textRenderer, sub, x + 7, y + 13, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, sub, x + 7, y + 13, CrimsonTheme.TEXT_MUTED);
 
 			int rightX = x + w - 4;
 			if (item.currentLevel > 0) {
@@ -144,7 +144,7 @@ final class EnchantTab extends DashboardTab {
 
 			int targetLv = item.maxLevel <= 1 ? 1 : s.customEnchantLevel;
 			String applyLabel = "+ " + EnchantFeature.toRoman(targetLv);
-			int btnW = Math.max(40, textRenderer.width(applyLabel) + 10);
+			int btnW = Math.max(40, VoidTypography.width(textRenderer, applyLabel) + 10);
 			rightX -= btnW;
 			drawActionBtn(ctx, rightX, y + 3, btnW, 16, applyLabel,
 					targetLv > item.maxLevel ? 0xFF7B2CBF : CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, () -> {
@@ -157,7 +157,7 @@ final class EnchantTab extends DashboardTab {
 
 			if (item.currentLevel > 0) {
 				String curTag = item.currentRoman;
-				int tagW = textRenderer.width(curTag) + 8;
+				int tagW = VoidTypography.width(textRenderer, curTag) + 8;
 				CrimsonTheme.drawBadge(ctx, textRenderer, rightX - tagW - 4, y + 5, curTag,
 						0x33D86BFF, CrimsonTheme.AMETHYST, CrimsonTheme.AMETHYST);
 			}
@@ -177,22 +177,22 @@ final class EnchantTab extends DashboardTab {
 			ctx.renderItem(targetStack, x + 8, y + 6);
 			ctx.renderItemDecorations(this.textRenderer, targetStack, x + 8, y + 6);
 
-			int slotBadgeW = textRenderer.width(s.targetSlotLabel) + 10;
+			int slotBadgeW = VoidTypography.width(textRenderer, s.targetSlotLabel) + 10;
 			CrimsonTheme.drawBadge(ctx, textRenderer, x + w - slotBadgeW - 6, y + 5, s.targetSlotLabel,
 					CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 64), CrimsonTheme.CRIMSON_BRIGHT, CrimsonTheme.TEXT_SECONDARY);
 
-			ctx.drawString(textRenderer, trimToWidth(targetStack.getHoverName().getString(), w - slotBadgeW - 46), x + 32, y + 5, CrimsonTheme.GOLD);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(targetStack.getHoverName().getString(), w - slotBadgeW - 46), x + 32, y + 5, CrimsonTheme.GOLD);
 			if (targetStack.isDamageableItem()) {
 				int rem = targetStack.getMaxDamage() - targetStack.getDamageValue();
-				ctx.drawString(textRenderer, rem + " / " + targetStack.getMaxDamage() + " Durability", x + 32, y + 16, CrimsonTheme.TEXT_SECONDARY);
+				VoidTypography.draw(ctx, textRenderer, rem + " / " + targetStack.getMaxDamage() + " Durability", x + 32, y + 16, CrimsonTheme.TEXT_SECONDARY);
 			} else {
-				ctx.drawString(textRenderer, "Selected", x + 32, y + 16, CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, textRenderer, "Selected", x + 32, y + 16, CrimsonTheme.TEXT_MUTED);
 			}
 			if (hov && inRect(mx, my, x + 6, y + 4, 20, 20)) {
 				dash.hoveredTooltipStack = targetStack;
 			}
 		} else {
-			ctx.drawString(textRenderer, "No gear in Armor or Bag",
+			VoidTypography.draw(ctx, textRenderer, "No gear in Armor or Bag",
 					x + 32, y + 10, CrimsonTheme.TEXT_MUTED);
 		}
 		return y + 32;

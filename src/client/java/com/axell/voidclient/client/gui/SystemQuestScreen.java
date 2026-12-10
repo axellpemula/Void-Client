@@ -56,14 +56,10 @@ public class SystemQuestScreen extends Screen {
 		String perspKey = VoidModClient.getPerspectiveKeyLabel();
 		String sysKey = VoidModClient.getKeyLabel(VoidModClient.systemQuestKey, "J");
 		String hint = "Click: Interact  ·  Right-Drag: Orbit  ·  [" + perspKey + "] View  ·  [C] Center  ·  [" + sysKey + "] Close";
-		String safeHint = this.font.plainSubstrByWidth(hint, Math.max(40, this.width - 16));
-		context.drawCenteredString(
-				this.font,
-				safeHint,
-				this.width / 2,
-				this.height - 14,
-				0x889CC8E6
-		);
+		String safeHint = VoidTypography.trimToWidth(this.font, hint, Math.max(40, this.width - 16));
+		int hintWidth = VoidTypography.width(this.font, safeHint);
+		VoidTypography.draw(context, this.font, safeHint,
+				(this.width - hintWidth) / 2, this.height - 14, 0x889CC8E6);
 	}
 
 	@Override

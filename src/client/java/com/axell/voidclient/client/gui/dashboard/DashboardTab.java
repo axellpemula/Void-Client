@@ -40,6 +40,10 @@ abstract class DashboardTab {
 		dash.drawActionBtn(ctx, x, y, w, h, label, color, clipTop, clipBot, mx, my, onClick);
 	}
 
+	protected final void drawActionBtn(GuiGraphics ctx, int x, int y, int w, int h, net.minecraft.network.chat.Component label, int color, int clipTop, int clipBot, int mx, int my, Runnable onClick) {
+		dash.drawActionBtn(ctx, x, y, w, h, label, color, clipTop, clipBot, mx, my, onClick);
+	}
+
 	protected final void addClippedClick(int x, int y, int w, int h, int clipTop, int clipBot, Runnable action) {
 		dash.addClippedClick(x, y, w, h, clipTop, clipBot, action);
 	}

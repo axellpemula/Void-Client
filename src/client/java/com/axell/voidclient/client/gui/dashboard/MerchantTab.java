@@ -22,9 +22,9 @@ final class MerchantTab extends DashboardTab {
 
 		int heroH = 42;
 		CrimsonTheme.drawCard(ctx, x, y, w, heroH, false, CrimsonTheme.EMERALD);
-		ctx.drawString(textRenderer, s.nearbyVillagers.size() + " Villagers Nearby",
+		VoidTypography.draw(ctx, textRenderer, s.nearbyVillagers.size() + " Villagers Nearby",
 				x + 10, y + 8, CrimsonTheme.TEXT_PRIMARY);
-		ctx.drawString(textRenderer, trimToWidth("Side dock also active inside any Villager trade window", w - 16),
+		VoidTypography.draw(ctx, textRenderer, trimToWidth("Side dock also active inside any Villager trade window", w - 16),
 				x + 10, y + 21, CrimsonTheme.TEXT_SECONDARY);
 		y += heroH + 6;
 
@@ -70,7 +70,7 @@ final class MerchantTab extends DashboardTab {
 		y += 16;
 		if (s.nearbyVillagers.isEmpty()) {
 			CrimsonTheme.drawCard(ctx, x, y, w, 24, false, CrimsonTheme.BORDER_SUBTLE);
-			ctx.drawString(textRenderer, "Stand near Villagers to inspect & customize",
+			VoidTypography.draw(ctx, textRenderer, "Stand near Villagers to inspect & customize",
 					x + 8, y + 8, CrimsonTheme.TEXT_MUTED);
 			return y + 30;
 		}
@@ -82,8 +82,8 @@ final class MerchantTab extends DashboardTab {
 			String header = vil.baby
 					? ("Baby Villager · " + vil.dist + "m")
 					: (vil.profName + " Lv." + vil.level + " · " + vil.dist + "m");
-			ctx.drawString(textRenderer, trimToWidth(header, w - 134), x + 8, y + 5, CrimsonTheme.TEXT_PRIMARY);
-			ctx.drawString(textRenderer, trimToWidth(vil.trade, w - 134), x + 8, y + 16, CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(header, w - 134), x + 8, y + 5, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(vil.trade, w - 134), x + 8, y + 16, CrimsonTheme.TEXT_SECONDARY);
 
 			if (!vil.baby) {
 				final int targetId = vil.id;

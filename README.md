@@ -162,6 +162,8 @@ Semua fitur di bagian ini adalah **fitur asli Void Client**. Modul yang diambil 
 - **5 tema**: Crimson Obsidian, Witch's Amethyst, Cyber Emerald, Solar Gold, Arctic Sapphire.
 - **Skala Menu Global** (75–125%, bawaan 100%) mengatur Dashboard, Void Backpack, Builder Studio, dan Blueprint Scanner
   secara bersamaan. Terpisah dari GUI Scale Minecraft dan tersimpan di `config/void_client/menu_scale.json`.
+- Tampilan layar Void memakai **Inter** untuk teks dan **JetBrains Mono** untuk angka, koordinat, ID, serta keybind.
+  Font dan lisensi OFL-nya dibundel; chat dan UI vanilla tetap tidak diubah.
 - Teks dashboard tersedia dalam **Bahasa Indonesia & English**. Nama item dan keybind diterjemahkan ke 29 bahasa.
 - **Quick Radial Wheel** (`R`): menu roda transparan berisi pintasan ke fitur utama.
 
