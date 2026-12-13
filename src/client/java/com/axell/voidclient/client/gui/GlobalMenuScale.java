@@ -77,6 +77,16 @@ public final class GlobalMenuScale {
 		return (screenY - height * 0.5) / effectiveScale + height * 0.5;
 	}
 
+	/** Forward-transform a menu-space X coordinate for renderers that bypass the GUI pose stack. */
+	public static double toScreenX(double menuX, int width, float effectiveScale) {
+		return width * 0.5 + (menuX - width * 0.5) * effectiveScale;
+	}
+
+	/** Forward-transform a menu-space Y coordinate for renderers that bypass the GUI pose stack. */
+	public static double toScreenY(double menuY, int height, float effectiveScale) {
+		return height * 0.5 + (menuY - height * 0.5) * effectiveScale;
+	}
+
 	public static MouseButtonEvent toMenuEvent(MouseButtonEvent event, int width, int height, float effectiveScale) {
 		return new MouseButtonEvent(
 				toMenuX(event.x(), width, effectiveScale),

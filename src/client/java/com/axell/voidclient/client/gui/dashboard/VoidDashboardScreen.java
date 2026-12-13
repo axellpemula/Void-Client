@@ -720,7 +720,8 @@ public class VoidDashboardScreen extends Screen {
 
 		// 4. Right Interactive 3D Character Showcase Dock
 		if (this.dockW > 0) {
-			renderPlayerShowcaseDock(ctx, s, panelX + panelW - dockW - 1, panelY + headerH + 1, dockW, panelH - headerH - 2, mouseX, mouseY);
+			renderPlayerShowcaseDock(ctx, s, panelX + panelW - dockW - 1, panelY + headerH + 1,
+					dockW, panelH - headerH - 2, mouseX, mouseY, menuScale);
 		}
 
 		// 5. Rounded Toast Notification Banner
@@ -745,7 +746,8 @@ public class VoidDashboardScreen extends Screen {
 		}
 	}
 
-	void renderPlayerShowcaseDock(GuiGraphics ctx, ClientStateSnapshot s, int dx, int dy, int dw, int dh, int mx, int my) {
+	void renderPlayerShowcaseDock(GuiGraphics ctx, ClientStateSnapshot s, int dx, int dy, int dw, int dh,
+			int mx, int my, float menuScale) {
 		ctx.fill(dx, dy + 2, dx + 1, dy + dh - 2, CrimsonTheme.BORDER_SUBTLE);
 		CrimsonTheme.drawRoundedRect(ctx, dx + 2, dy + 2, dw - 4, dh - 4, 6.0F, CrimsonTheme.BG_SIDEBAR);
 
@@ -785,11 +787,29 @@ public class VoidDashboardScreen extends Screen {
 
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null) {
-			int entityScale = Math.max(22, Math.min(34, (stageH - 18) / 2));
-			// Clamp look target slightly so head turn stays natural even when mouse is far away
+			int menuX0 = padX + 2;
+			int menuY0 = curY + 2;
+			int menuX1 = padX + innerW - 2;
+			int menuY1 = curY + stageH - 4;
+			// InventoryScreen submits a picture-in-picture render with absolute screen bounds,
+			// bypassing GuiGraphics' pose transform. Apply the menu transform to its viewport and size.
+			int screenX0 = (int) Math.round(GlobalMenuScale.toScreenX(menuX0, this.width, menuScale));
+			int screenY0 = (int) Math.round(GlobalMenuScale.toScreenY(menuY0, this.height, menuScale));
+			int screenX1 = (int) Math.round(GlobalMenuScale.toScreenX(menuX1, this.width, menuScale));
+			int screenY1 = (int) Math.round(GlobalMenuScale.toScreenY(menuY1, this.height, menuScale));
+			int entityScale = Math.max(1, Math.round(Math.max(22, Math.min(34, (stageH - 18) / 2)) * menuScale));
+
+			// Keep the look response consistent as the preview viewport grows or shrinks.
 			float lookX = Math.max(padX - 90.0F, Math.min(padX + innerW + 90.0F, (float) mx));
 			float lookY = Math.max(curY - 50.0F, Math.min(curY + stageH + 50.0F, (float) my));
-			InventoryScreen.renderEntityInInventoryFollowsMouse(ctx, padX + 2, curY + 2, padX + innerW - 2, curY + stageH - 4,
+			float menuCenterX = (menuX0 + menuX1) * 0.5F;
+			float menuCenterY = (menuY0 + menuY1) * 0.5F;
+			float screenCenterX = (screenX0 + screenX1) * 0.5F;
+			float screenCenterY = (screenY0 + screenY1) * 0.5F;
+			lookX = screenCenterX + (lookX - menuCenterX);
+			lookY = screenCenterY + (lookY - menuCenterY);
+
+			InventoryScreen.renderEntityInInventoryFollowsMouse(ctx, screenX0, screenY0, screenX1, screenY1,
 					entityScale, 0.0625F, lookX, lookY, mc.player);
 
 			String pName = trimToWidth(mc.player.getName().getString(), innerW - 4);
