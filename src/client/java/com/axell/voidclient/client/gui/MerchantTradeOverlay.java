@@ -109,7 +109,7 @@ public final class MerchantTradeOverlay {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, px + 21, py + 6.5F);
 		GuiCompat.scale(ctx, 0.80F, 0.80F);
-		ctx.drawString(tr, "DECREE", 0, 0, CrimsonTheme.EMERALD);
+		VoidTypography.draw(ctx, tr, "DECREE", 0, 0, CrimsonTheme.EMERALD);
 		GuiCompat.pop(ctx);
 
 		// 4 Quick Action Buttons
@@ -222,10 +222,10 @@ public final class MerchantTradeOverlay {
 				hov ? 0xFFFFFFFF : CrimsonTheme.withAlpha(CrimsonTheme.brighten(color, 38), 175));
 		GuiCompat.push(ctx);
 		float sc = 0.74F;
-		float tw = tr.width(label) * sc;
+		float tw = VoidTypography.width(tr, label) * sc;
 		GuiCompat.translate(ctx, x + (w - tw) * 0.5F, y + (h - 8 * sc) * 0.5F + 0.5F);
 		GuiCompat.scale(ctx, sc, sc);
-		ctx.drawString(tr, label, 0, 0, 0xFFFFFFFF);
+		VoidTypography.draw(ctx, tr, label, 0, 0, 0xFFFFFFFF);
 		GuiCompat.pop(ctx);
 	}
 
@@ -239,20 +239,20 @@ public final class MerchantTradeOverlay {
 		float sc = 0.72F;
 		GuiCompat.translate(ctx, x + 4.0F, y + 3.5F);
 		GuiCompat.scale(ctx, sc, sc);
-		ctx.drawString(tr, "◀", 0, 0, hovL ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, tr, "◀", 0, 0, hovL ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
 		GuiCompat.pop(ctx);
 
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, x + w - 9.5F, y + 3.5F);
 		GuiCompat.scale(ctx, sc, sc);
-		ctx.drawString(tr, "▶", 0, 0, hovR ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, tr, "▶", 0, 0, hovR ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
 		GuiCompat.pop(ctx);
 
 		GuiCompat.push(ctx);
-		float tw = tr.width(text) * sc;
+		float tw = VoidTypography.width(tr, text) * sc;
 		GuiCompat.translate(ctx, x + (w - tw) * 0.5F, y + 3.5F);
 		GuiCompat.scale(ctx, sc, sc);
-		ctx.drawString(tr, text, 0, 0, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, tr, text, 0, 0, CrimsonTheme.TEXT_PRIMARY);
 		GuiCompat.pop(ctx);
 	}
 

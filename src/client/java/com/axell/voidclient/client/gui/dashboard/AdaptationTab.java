@@ -55,7 +55,7 @@ final class AdaptationTab extends DashboardTab {
 
 		String invKey = VoidModClient.getInventoryKeyLabel();
 		String statusTitle = s.wheelEquipped ? "☼ EQUIPPED" : "UNEQUIPPED";
-		ctx.drawString(this.textRenderer, trimToWidth(statusTitle, Math.max(40, btnBaseX - (slotX + 36))),
+		VoidTypography.draw(ctx, this.textRenderer, trimToWidth(statusTitle, Math.max(40, btnBaseX - (slotX + 36))),
 				slotX + 34, y + 8, s.wheelEquipped ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_SECONDARY);
 
 		long adaptedCount = s.adaptations.stream().filter(a -> a.adapted).count();
@@ -63,9 +63,9 @@ final class AdaptationTab extends DashboardTab {
 		String subStats = "Slots: " + s.adaptations.size() + "/" + s.adaptationMaxSlots
 				+ " · Adapted: " + adaptedCount
 				+ (evolvedCount > 0 ? (" · ★" + evolvedCount) : "");
-		ctx.drawString(this.textRenderer, trimToWidth(subStats, Math.max(40, btnBaseX - (slotX + 36))),
+		VoidTypography.draw(ctx, this.textRenderer, trimToWidth(subStats, Math.max(40, btnBaseX - (slotX + 36))),
 				slotX + 34, y + 20, CrimsonTheme.TEXT_MUTED);
-		ctx.drawString(this.textRenderer, trimToWidth("Helmet Sub-Slot [" + invKey + "]", Math.max(40, btnBaseX - (slotX + 36))),
+		VoidTypography.draw(ctx, this.textRenderer, trimToWidth("Helmet Sub-Slot [" + invKey + "]", Math.max(40, btnBaseX - (slotX + 36))),
 				slotX + 34, y + 30, CrimsonTheme.withAlpha(CrimsonTheme.TEXT_MUTED, 190));
 
 		drawActionBtn(ctx, btnBaseX, y + 13, equipW, 18,
@@ -97,8 +97,8 @@ final class AdaptationTab extends DashboardTab {
 			CrimsonTheme.drawRoundedRect(ctx, mxBox, y, curW, 19, 4.5F, bg);
 			CrimsonTheme.drawRoundedOutline(ctx, mxBox, y, curW, 19, 4.5F, sel ? 0.85F : 0.5F, brd);
 			String ml = trimToWidth(modeLabels[m], curW - 8);
-			ctx.drawString(this.textRenderer, ml,
-					mxBox + (curW - this.textRenderer.width(ml)) / 2, y + 6,
+			VoidTypography.draw(ctx, this.textRenderer, ml,
+					mxBox + (curW - VoidTypography.width(this.textRenderer, ml)) / 2, y + 6,
 					sel ? modeColors[m] : CrimsonTheme.TEXT_SECONDARY);
 			addClippedClick(mxBox, y, curW, 19, clipTop, clipBot, () -> {
 				s.adaptationMode = modeVal;
@@ -112,7 +112,7 @@ final class AdaptationTab extends DashboardTab {
 			case AdaptationFeature.MODE_ATTACK -> "+30% Melee DMG · Speed I · Fast Pierce";
 			default -> "1.0x Adapt Speed · Tier II Counter · Pierce";
 		};
-		ctx.drawString(this.textRenderer, trimToWidth(modeDesc, w - 4), x + 2, y, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.textRenderer, trimToWidth(modeDesc, w - 4), x + 2, y, CrimsonTheme.TEXT_MUTED);
 		y += 13;
 
 		// 3. Wheel Rules & Slot Capacity
@@ -197,7 +197,7 @@ final class AdaptationTab extends DashboardTab {
 			String emptyMsg = s.wheelEquipped
 					? "No adaptations recorded yet."
 					: ("Equip via Inventory [" + invKey + "] or click Equip.");
-			ctx.drawString(this.textRenderer, trimToWidth(emptyMsg, w - 16), x + 8, y + 11, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.textRenderer, trimToWidth(emptyMsg, w - 16), x + 8, y + 11, CrimsonTheme.TEXT_MUTED);
 			y += 34;
 		}
 
@@ -226,13 +226,13 @@ final class AdaptationTab extends DashboardTab {
 			case "env" -> "DMG";
 			default -> "MOB";
 		};
-		int catW = this.textRenderer.width(catTag) + 8;
+		int catW = VoidTypography.width(this.textRenderer, catTag) + 8;
 		CrimsonTheme.drawBadge(ctx, this.textRenderer, x + 6, y + 5, catTag,
 				CrimsonTheme.withAlpha(accent, 42), accent, accent);
 
 		int btnRightStart = x + w - 44;
 		String title = item.label + " · " + item.tierName;
-		ctx.drawString(this.textRenderer,
+		VoidTypography.draw(ctx, this.textRenderer,
 				trimToWidth(title, Math.max(36, btnRightStart - (x + 10 + catW))),
 				x + 10 + catW, y + 6,
 				item.adapted ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
@@ -285,7 +285,7 @@ final class AdaptationTab extends DashboardTab {
 		if (ratio > 0.01F) {
 			CrimsonTheme.drawRoundedRect(ctx, barX, barY, Math.max(4.0F, barW * ratio), 4.5F, 2.0F, accent);
 		}
-		ctx.drawString(this.textRenderer,
+		VoidTypography.draw(ctx, this.textRenderer,
 				trimToWidth(stateText, w - barW - 18),
 				barX + barW + 6, y + 20,
 				item.evolved ? CrimsonTheme.AMETHYST : (item.adapted ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_MUTED));
@@ -311,11 +311,11 @@ final class AdaptationTab extends DashboardTab {
 		CrimsonTheme.drawCard(ctx, x, y, w, rowH, hov, atk.locked ? CrimsonTheme.GOLD : 0);
 
 		String tag = "PIERCE";
-		int tagW = this.textRenderer.width(tag) + 8;
+		int tagW = VoidTypography.width(this.textRenderer, tag) + 8;
 		CrimsonTheme.drawBadge(ctx, this.textRenderer, x + 6, y + 5, tag,
 				CrimsonTheme.withAlpha(accent, 44), accent, accent);
 
-		ctx.drawString(this.textRenderer,
+		VoidTypography.draw(ctx, this.textRenderer,
 				trimToWidth(atk.label, Math.max(36, (x + w - 44) - (x + 10 + tagW))),
 				x + 10 + tagW, y + 6, CrimsonTheme.TEXT_PRIMARY);
 
@@ -353,7 +353,7 @@ final class AdaptationTab extends DashboardTab {
 		String pierceLabel = (atk.turns >= needed)
 				? "MAX · +30% DMG · Armor Pierce"
 				: (atk.turns + "/" + needed + " · +" + bonusPct + "% DMG · -" + woundPct + "% Heal");
-		ctx.drawString(this.textRenderer, trimToWidth(pierceLabel, w - barW - 18),
+		VoidTypography.draw(ctx, this.textRenderer, trimToWidth(pierceLabel, w - barW - 18),
 				barX + barW + 6, y + 19, (atk.turns >= needed) ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_SECONDARY);
 
 		return y + rowH + 4;

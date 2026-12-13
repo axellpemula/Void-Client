@@ -164,6 +164,9 @@ final class MoveAudit {
 		String math = AutoPilotController.moveMathSelfTest();
 		if (math != null) WorldAudit.fail("move math self test: " + math);
 		else System.out.println("VOID-AUDIT move math self test ok");
+		String targetSelection = AutoPilotController.targetSelectionSelfTest();
+		if (targetSelection != null) WorldAudit.fail("target selection self test: " + targetSelection);
+		else System.out.println("VOID-AUDIT target selection self test ok");
 		String hazard = AutoPilotController.hazardPathSelfTest(mc);
 		System.out.println("VOID-AUDIT move hazard path test " + hazard);
 		if (hazard != null && hazard.startsWith("FAIL")) WorldAudit.fail("hazard path test: " + hazard);

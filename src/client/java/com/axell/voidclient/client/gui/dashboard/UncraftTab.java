@@ -61,7 +61,7 @@ final class UncraftTab extends DashboardTab {
 		String cardHdr = active == null
 				? "PREVIEW"
 				: (Math.max(1, plan.requiredInputCount()) + "x " + active.sample().getHoverName().getString());
-		ctx.drawString(textRenderer, trimToWidth(cardHdr, w - 14), x + 8, y + 6, CrimsonTheme.GOLD);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(cardHdr, w - 14), x + 8, y + 6, CrimsonTheme.GOLD);
 
 		// Source Item 3D Slot
 		int srcX = x + 8;
@@ -75,11 +75,11 @@ final class UncraftTab extends DashboardTab {
 				dash.hoveredTooltipStack = active.sample();
 			}
 		}
-		ctx.drawString(textRenderer, "➔", x + 36, srcY + 8, CrimsonTheme.EMERALD);
+		VoidTypography.draw(ctx, textRenderer, "➔", x + 36, srcY + 8, CrimsonTheme.EMERALD);
 
 		// Returned Raw Materials + Enchanted Books 3D Slots
 		if (!plan.canUncraft()) {
-			ctx.drawString(textRenderer, trimToWidth(plan.reason(), outAreaW), outAreaX, srcY + 8, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(plan.reason(), outAreaW), outAreaX, srcY + 8, CrimsonTheme.TEXT_MUTED);
 		} else {
 			for (int i = 0; i < allOutputs.size(); i++) {
 				ItemStack outStack = allOutputs.get(i);
@@ -146,7 +146,7 @@ final class UncraftTab extends DashboardTab {
 		int cols = Math.max(1, (w + gap) / (cell + gap));
 
 		if (candidates.isEmpty()) {
-			ctx.drawString(textRenderer, "No craftable or enchanted items.", x + 4, y + 4, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No craftable or enchanted items.", x + 4, y + 4, CrimsonTheme.TEXT_MUTED);
 			return y + 18;
 		}
 
@@ -163,9 +163,10 @@ final class UncraftTab extends DashboardTab {
 			ctx.renderItem(iconSt, gx + 3, gy + 3);
 			if (cand.availableCount() > 1) {
 				String cntStr = cand.availableCount() > 99 ? "99+" : String.valueOf(cand.availableCount());
-				ctx.drawString(textRenderer, cntStr, gx + cell - textRenderer.width(cntStr) - 1, gy + cell - 9, 0xFFFFFFFF);
+				VoidTypography.drawMono(ctx, textRenderer, cntStr,
+						gx + cell - VoidTypography.monoWidth(textRenderer, cntStr) - 1, gy + cell - 9, 0xFFFFFFFF);
 			} else if (!cand.slotTag().isEmpty()) {
-				ctx.drawString(textRenderer, cand.slotTag(), gx + 2, gy + 2, sel ? CrimsonTheme.GOLD : 0xFFB8A8B0);
+				VoidTypography.draw(ctx, textRenderer, cand.slotTag(), gx + 2, gy + 2, sel ? CrimsonTheme.GOLD : 0xFFB8A8B0);
 			}
 			if (cand.enchantCount() > 0) {
 				ctx.fill(gx + cell - 4, gy + 2, gx + cell - 2, gy + 4, 0xFFB86BFF);

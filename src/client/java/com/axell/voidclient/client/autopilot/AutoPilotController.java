@@ -62,6 +62,8 @@ public final class AutoPilotController {
 
 	private static final int BLACKLIST_TICKS = 1200;
 	private static final int AVOID_TICKS = 2400;
+	private static final int MAX_CLUSTER_NEIGHBOURS = 4;
+	private static final double CLUSTER_NEIGHBOUR_BONUS = 3.0;
 
 	private static boolean running;
 	private static boolean paused;
@@ -85,6 +87,13 @@ public final class AutoPilotController {
 	private static BlockPos collectLastFeet;
 
 	private record DropSpot(BlockPos pos, long born) {
+	}
+
+	private record ApproachCost(double cost, boolean clearLine) {
+	}
+
+	private record OreCandidate(OreScanner.OreHit hit, boolean priority, boolean mineableNow,
+			boolean clearApproach, double approachCost) {
 	}
 
 	private static Phase phase = Phase.SEARCH;
@@ -172,6 +181,26 @@ public final class AutoPilotController {
 	/** CI: checks the combat formulas (null = all fine). */
 	public static String combatMathSelfTest() {
 		return CombatMath.selfTest();
+	}
+
+	/** CI: verifies priority, exposed-ore and route-cost ranking order (null = all fine). */
+	public static String targetSelectionSelfTest() {
+		if (!isBetterTarget(true, false, false, 100.0, false, true, true, -100.0)) {
+			return "priority did not outrank ordinary ore";
+		}
+		if (!isBetterTarget(false, true, false, 100.0, false, false, true, -100.0)) {
+			return "mineable ore did not outrank a dig route";
+		}
+		if (!isBetterTarget(false, false, true, 100.0, false, false, false, -100.0)) {
+			return "clear approach did not outrank a dig route";
+		}
+		if (!isBetterTarget(false, false, false, 2.0, false, false, false, 3.0)) {
+			return "lower route cost did not win";
+		}
+		if (isBetterTarget(false, false, false, 4.0, false, false, false, 3.0)) {
+			return "higher route cost incorrectly won";
+		}
+		return null;
 	}
 
 	/** CI: reports how many cliff-edge steps the planner's route takes over a dug pit ("ok …" or "FAIL …"). */
@@ -584,9 +613,7 @@ public final class AutoPilotController {
 	private static OreScanner.OreHit pickTarget(Minecraft client, LocalPlayer p, ClientStateSnapshot s) {
 		Inventory inv = p.getInventory();
 		BlockPos f = feet(p);
-		List<OreScanner.OreHit> candidates = new ArrayList<>();
-		List<AutoPilotOre> ores = new ArrayList<>();
-		List<Double> costs = new ArrayList<>();
+		List<OreCandidate> candidates = new ArrayList<>();
 		String missing = "";
 		for (List<OreScanner.OreHit> list : scanner.chunks()) {
 			for (OreScanner.OreHit h : list) {
@@ -602,43 +629,53 @@ public final class AutoPilotController {
 					continue;
 				}
 				if (lavaTouching(pos)) continue;
-				candidates.add(h);
-				ores.add(ore);
-				costs.add(approachCost(f, pos));
+				ApproachCost approach = approachCost(f, pos);
+				candidates.add(new OreCandidate(h, ore.in(s.apPriorityMask), PathFinder.isGoalFor(model, pos, f),
+						approach.clearLine(), approach.cost()));
 			}
 		}
 		missingTool = missing;
-		OreScanner.OreHit best = null;
+
+		OreCandidate best = null;
 		double bestScore = Double.MAX_VALUE;
 		for (int i = 0; i < candidates.size(); i++) {
-			double score = costs.get(i);
-			// finish a vein (or a run of ores along one side) before moving on: every known ore within
-			// 6 blocks is worth a 3-block detour, which keeps the bot from zig-zaging between two clusters
-			BlockPos c = candidates.get(i).pos();
+			OreCandidate candidate = candidates.get(i);
+			// Finish a nearby vein, but cap its reward so a large cluster cannot create an unlimited
+			// detour or swamp route-cost comparisons. Priority/accessibility are ranked separately below.
+			BlockPos c = candidate.hit().pos();
 			int neighbours = 0;
 			for (int j = 0; j < candidates.size(); j++) {
 				if (i == j) continue;
-				BlockPos q = candidates.get(j).pos();
+				BlockPos q = candidates.get(j).hit().pos();
 				double dx = q.getX() - c.getX(), dy = q.getY() - c.getY(), dz = q.getZ() - c.getZ();
 				if (dx * dx + dy * dy + dz * dz <= 36.0) neighbours++;
 			}
-			score -= neighbours * 3.0;
-			if (ores.get(i).in(s.apPriorityMask)) score /= 3.0;
-			if (score < bestScore) {
+			double score = candidate.approachCost() - Math.min(neighbours, MAX_CLUSTER_NEIGHBOURS) * CLUSTER_NEIGHBOUR_BONUS;
+			if (best == null || isBetterTarget(candidate.priority(), candidate.mineableNow(), candidate.clearApproach(), score,
+					best.priority(), best.mineableNow(), best.clearApproach(), bestScore)) {
+				best = candidate;
 				bestScore = score;
-				best = candidates.get(i);
 			}
 		}
-		return best;
+		return best == null ? null : best.hit();
+	}
+
+	/** Priority and access are tiers; signed route scores only break ties within the same tier. */
+	private static boolean isBetterTarget(boolean priority, boolean mineableNow, boolean clearApproach, double score,
+			boolean bestPriority, boolean bestMineableNow, boolean bestClearApproach, double bestScore) {
+		if (priority != bestPriority) return priority;
+		if (mineableNow != bestMineableNow) return mineableNow;
+		if (clearApproach != bestClearApproach) return clearApproach;
+		return score < bestScore;
 	}
 
 	/**
 	 * Rough cost of getting from the feet to an ore, measured in "walked blocks": horizontal distance, a climb
 	 * factor for every level of height difference, and the digging needed along the straight line to it (a block
-	 * in the way costs about its break time / 6). A fully open line of sight gets a small discount — the approach
-	 * itself is easy. This is what makes the bot walk around a thin wall or take the open vein over a buried one.
+	 * in the way costs about its break time / 6). Also records whether that straight approach is open; exposed cave
+	 * ores should beat a similar target that requires digging through rock.
 	 */
-	private static double approachCost(BlockPos f, BlockPos pos) {
+	private static ApproachCost approachCost(BlockPos f, BlockPos pos) {
 		double dx = pos.getX() - f.getX(), dz = pos.getZ() - f.getZ();
 		double dy = pos.getY() - f.getY();
 		double d = Math.sqrt(dx * dx + dz * dz);
@@ -657,11 +694,12 @@ public final class AutoPilotController {
 			if (model.isBreakable(x, y, z) && !model.isDangerousToBreak(x, y, z)) digTicks += model.breakTicks(x, y, z);
 			else hard++; // rock we will not dig through: pushes the target down the list
 		}
-		double cost = d * (digTicks == 0 && hard == 0 ? 0.9 : 1.0);
+		boolean clearLine = digTicks == 0 && hard == 0;
+		double cost = d * (clearLine ? 0.9 : 1.0);
 		cost += Math.abs(dy) * (dy > 0 ? 1.8 : 1.3);
 		cost += digTicks / 6.0;
 		cost += hard * 4.0;
-		return cost;
+		return new ApproachCost(cost, clearLine);
 	}
 
 	private static String targetLabel() {

@@ -72,9 +72,9 @@ final class WeaponsTab extends DashboardTab {
 		// 2. Global Weapon Multiplier Strip
 		boolean multChanged = Math.abs(s.globalWeaponMultiplier - 1.0) > 1e-4;
 		CrimsonTheme.drawCard(ctx, x, y, w, 34, false, multChanged ? CrimsonTheme.GOLD : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(textRenderer, "Global Multiplier", x + 8, y + 5, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, textRenderer, "Global Multiplier", x + 8, y + 5, CrimsonTheme.TEXT_PRIMARY);
 		String multBadge = String.format(Locale.US, "%.2fx", s.globalWeaponMultiplier).replaceAll("0+x$", "x").replaceAll("\\.x$", ".0x");
-		int mbW = textRenderer.width(multBadge) + 10;
+		int mbW = VoidTypography.width(textRenderer, multBadge) + 10;
 		CrimsonTheme.drawBadge(ctx, textRenderer, x + w - mbW - 6, y + 4, multBadge,
 				CrimsonTheme.withAlpha(multChanged ? CrimsonTheme.GOLD : CrimsonTheme.CRIMSON, 48),
 				multChanged ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_SECONDARY,
@@ -192,7 +192,7 @@ final class WeaponsTab extends DashboardTab {
 			// Right-side Controls: [↺] (if overridden) | [-] | [+] | [Set <val>]
 			int rightX = x + w - 4;
 			String setLabel = "Set " + formatWeaponStat(s.pendingCatalogDamage);
-			int setBtnW = Math.max(44, textRenderer.width(setLabel) + 10);
+			int setBtnW = Math.max(44, VoidTypography.width(textRenderer, setLabel) + 10);
 			rightX -= setBtnW;
 			drawActionBtn(ctx, rightX, y + 5, setBtnW, 16, setLabel, CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, () -> {
 				JsonObject o = new JsonObject();
@@ -227,7 +227,7 @@ final class WeaponsTab extends DashboardTab {
 			}
 
 			int availTextW = Math.max(40, rightX - (x + 29) - 4);
-			ctx.drawString(textRenderer, trimToWidth(item.name, availTextW), x + 28, y + 4, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(item.name, availTextW), x + 28, y + 4, CrimsonTheme.TEXT_PRIMARY);
 
 			String statLine = item.overridden
 					? (formatWeaponStat(item.vanillaDamage) + " → " + formatWeaponStat(item.activeDamage) + " DMG")
@@ -237,14 +237,14 @@ final class WeaponsTab extends DashboardTab {
 			int subCol = item.overridden
 					? (s.weaponStudioEnabled ? CrimsonTheme.EMERALD : CrimsonTheme.GOLD)
 					: CrimsonTheme.TEXT_MUTED;
-			ctx.drawString(textRenderer, trimToWidth(statLine, availTextW), x + 28, y + 15, subCol);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(statLine, availTextW), x + 28, y + 15, subCol);
 
 			y += rowH + 3;
 		}
 
 		if (shown == 0) {
 			CrimsonTheme.drawCard(ctx, x, y, w, 24, false, 0);
-			ctx.drawString(textRenderer, "No matching weapons found.", x + 10, y + 8, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No matching weapons found.", x + 10, y + 8, CrimsonTheme.TEXT_MUTED);
 			y += 28;
 		}
 		return y;
@@ -281,17 +281,17 @@ final class WeaponsTab extends DashboardTab {
 
 			String badgeTxt = selected.customItem ? "CUSTOM FORGED" : (selected.catalogOverridden ? "CATALOG LIVE" : s.selectedWeaponSlotLabel);
 			int badgeCol = selected.customItem ? CrimsonTheme.AMETHYST : (selected.catalogOverridden ? CrimsonTheme.EMERALD : CrimsonTheme.CRIMSON_BRIGHT);
-			int bw = textRenderer.width(badgeTxt) + 10;
+			int bw = VoidTypography.width(textRenderer, badgeTxt) + 10;
 			CrimsonTheme.drawBadge(ctx, textRenderer, x + w - bw - 6, y + 5, badgeTxt,
 					CrimsonTheme.withAlpha(badgeCol, 48), badgeCol, badgeCol);
 
-			ctx.drawString(textRenderer, trimToWidth(selected.name, w - bw - 44), x + 32, y + 6, CrimsonTheme.GOLD);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(selected.name, w - bw - 44), x + 32, y + 6, CrimsonTheme.GOLD);
 			String statsSub = formatWeaponStat(selected.vanillaDamage) + " → " + formatWeaponStat(selected.currentDamage)
 					+ " DMG  ·  " + formatWeaponStat(selected.currentSpeed) + " SPD";
-			ctx.drawString(textRenderer, trimToWidth(statsSub, w - 40), x + 32, y + 19,
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(statsSub, w - 40), x + 32, y + 19,
 					selected.customItem ? CrimsonTheme.AMETHYST : CrimsonTheme.TEXT_SECONDARY);
 		} else {
-			ctx.drawString(textRenderer, "No item in Hotbar or Bag", x + 32, y + 13, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No item in Hotbar or Bag", x + 32, y + 13, CrimsonTheme.TEXT_MUTED);
 		}
 		y += showH + 5;
 
@@ -557,7 +557,7 @@ final class WeaponsTab extends DashboardTab {
 
 			String btnLbl = mob.excluded ? "Allow" : "Protect";
 			int btnCol = mob.excluded ? 0xFF2D5B88 : 0xFF245B42;
-			int btnW = Math.max(46, textRenderer.width(btnLbl) + 10);
+			int btnW = Math.max(46, VoidTypography.width(textRenderer, btnLbl) + 10);
 			drawActionBtn(ctx, x + w - btnW - 4, y + 3, btnW, 16, btnLbl, btnCol, clipTop, clipBot, mx, my, () -> {
 				JsonObject o = new JsonObject();
 				o.addProperty("id", mob.id);
@@ -568,13 +568,13 @@ final class WeaponsTab extends DashboardTab {
 			int tagCol = mob.excluded ? CrimsonTheme.EMERALD
 					: ("hostile".equals(mob.group) ? CrimsonTheme.CRIMSON_BRIGHT
 							: ("neutral".equals(mob.group) ? CrimsonTheme.GOLD : CrimsonTheme.TEXT_SECONDARY));
-			int tagW = textRenderer.width(statusTag) + 8;
+			int tagW = VoidTypography.width(textRenderer, statusTag) + 8;
 			int tagX = x + w - btnW - tagW - 9;
 			CrimsonTheme.drawBadge(ctx, textRenderer, tagX, y + 5, statusTag,
 					CrimsonTheme.withAlpha(tagCol, 40), tagCol, tagCol);
 
 			int nameMaxW = Math.max(40, tagX - (x + 8) - 4);
-			ctx.drawString(textRenderer, trimToWidth(mob.name, nameMaxW), x + 8, y + 7,
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(mob.name, nameMaxW), x + 8, y + 7,
 					mob.excluded ? CrimsonTheme.EMERALD : CrimsonTheme.TEXT_PRIMARY);
 
 			y += rowH + 3;
@@ -582,7 +582,7 @@ final class WeaponsTab extends DashboardTab {
 
 		if (shown == 0) {
 			CrimsonTheme.drawCard(ctx, x, y, w, 22, false, 0);
-			ctx.drawString(textRenderer, "No matching mobs in filter.", x + 8, y + 7, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No matching mobs in filter.", x + 8, y + 7, CrimsonTheme.TEXT_MUTED);
 			y += 25;
 		}
 		return y;

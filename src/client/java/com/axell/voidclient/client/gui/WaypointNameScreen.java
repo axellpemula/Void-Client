@@ -10,7 +10,6 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -33,7 +32,7 @@ public class WaypointNameScreen extends Screen {
 	private final Screen parent;
 	private int selectedColor = 0xFFDC1E36;
 
-	private EditBox nameField;
+	private VoidTextInput nameField;
 	private String pendingName = "";
 	private boolean savePressed = false;
 	private boolean saveSent = false;
@@ -75,12 +74,12 @@ public class WaypointNameScreen extends Screen {
 
 		int fieldY = swY + 32;
 		int fieldW = panelW - 18;
-		this.nameField = new EditBox(this.font, panelX + 9, fieldY, fieldW, 20,
+		this.nameField = new VoidTextInput(this.font, panelX + 9, fieldY, fieldW, 20,
 				Component.literal("Waypoint name"));
 		this.nameField.setMaxLength(36);
 		this.nameField.setBordered(false);
-		this.nameField.setTextColor(0xFFFFFFFF);
-		this.nameField.setHint(Component.literal("Enter custom name...").withStyle(ChatFormatting.DARK_GRAY));
+		this.nameField.setUiTextColor(0xFFFFFFFF);
+		this.nameField.setUiHint(Component.literal("Enter custom name...").withStyle(ChatFormatting.DARK_GRAY));
 		this.nameField.setValue(this.pendingName);
 		this.nameField.setResponder(val -> {
 			this.pendingName = val == null ? "" : val;
@@ -246,15 +245,16 @@ public class WaypointNameScreen extends Screen {
 
 		// Coordinates hint at bottom
 		ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
-		String coords = "📍 " + (int) s.posX + ", " + (int) s.posY + ", " + (int) s.posZ
-				+ "  ·  " + s.dimension.replace("minecraft:", "");
-		int hintW = this.font.width(coords);
+		String coordinates = (int) s.posX + ", " + (int) s.posY + ", " + (int) s.posZ;
+		Component coords = VoidTypography.coordinates(this.font,
+				"📍 " + s.dimension.replace("minecraft:", "") + "  ·  ", coordinates, panelW - 20);
+		int hintW = VoidTypography.width(this.font, coords);
 		CrimsonTheme.drawRoundedRect(ctx, panelX + (panelW - hintW) / 2 - 10, panelY + 150, hintW + 20, 16, 4.0F,
 				CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 200));
-		ctx.drawString(this.font, coords,
+		VoidTypography.draw(ctx, this.font, coords,
 				panelX + (panelW - hintW) / 2, panelY + 154, CrimsonTheme.TEXT_SECONDARY);
 
-		this.nameField.render(ctx, mouseX, mouseY, delta);
+		this.nameField.renderCustom(ctx, mouseX, mouseY, delta);
 	}
 
 	private boolean isHovered(int x, int y, int w, int h, int mx, int my) {

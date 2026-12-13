@@ -32,10 +32,10 @@ final class HouseBuilderTab extends DashboardTab {
 		CrimsonTheme.drawCard(ctx, x, y, w, heroH, false, 0xFF38E8B0);
 		ItemStack wandStack = new ItemStack(VoidItems.BUILDER_WAND);
 		ctx.renderItem(wandStack, x + 10, y + 14);
-		ctx.drawString(textRenderer, trimToWidth(curName, w - 40), x + 34, y + 9, CrimsonTheme.TEXT_PRIMARY);
-		ctx.drawString(textRenderer, trimToWidth(curMeta, w - 40), x + 34, y + 20, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(curName, w - 40), x + 34, y + 9, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(curMeta, w - 40), x + 34, y + 20, CrimsonTheme.TEXT_SECONDARY);
 		String srcSummary = s.builderConsumeInventory ? "Mode: Bag Blocks" : "Mode: Free Blocks";
-		ctx.drawString(textRenderer, srcSummary, x + 34, y + 31, s.builderConsumeInventory ? CrimsonTheme.GOLD : CrimsonTheme.EMERALD);
+		VoidTypography.draw(ctx, textRenderer, srcSummary, x + 34, y + 31, s.builderConsumeInventory ? CrimsonTheme.GOLD : CrimsonTheme.EMERALD);
 		y += heroH + 6;
 
 		int half = (w - 6) / 2;

@@ -18,7 +18,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -59,7 +58,7 @@ public class VoidBackpackScreen extends Screen {
 	private final int headerH = 30;
 	private int leftW;
 
-	private EditBox searchInput;
+	private VoidTextInput searchInput;
 	private String searchQuery = "";
 	private final List<ClickZone> clickZones = new ArrayList<>();
 	private ItemStack hoveredTooltipStack = ItemStack.EMPTY;
@@ -99,11 +98,11 @@ public class VoidBackpackScreen extends Screen {
 		int sy = this.panelY + this.headerH + 23;
 		int sw = Math.max(70, this.leftW - 32);
 
-		this.searchInput = new EditBox(this.font, sx, sy, sw, 11, Component.literal("Search"));
+		this.searchInput = new VoidTextInput(this.font, sx, sy, sw, 11, Component.literal("Search"));
 		this.searchInput.setMaxLength(64);
 		this.searchInput.setBordered(false);
-		this.searchInput.setTextColor(0xFFFFFFFF);
-		this.searchInput.setHint(Component.literal(langIndonesian ? "Cari..." : "Search...")
+		this.searchInput.setUiTextColor(0xFFFFFFFF);
+		this.searchInput.setUiHint(Component.literal(langIndonesian ? "Cari..." : "Search...")
 				.withStyle(ChatFormatting.DARK_GRAY));
 		this.searchInput.setValue(this.searchQuery);
 		this.searchInput.setResponder(val -> this.searchQuery = val == null ? "" : val);
@@ -112,6 +111,7 @@ public class VoidBackpackScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+		int rawMouseX = mouseX, rawMouseY = mouseY;
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 		this.clickZones.clear();
 		this.hoveredTooltipStack = ItemStack.EMPTY;
@@ -120,6 +120,11 @@ public class VoidBackpackScreen extends Screen {
 		if (CrimsonTheme.getActiveThemeIndex() != s.uiTheme) {
 			CrimsonTheme.applyTheme(s.uiTheme);
 		}
+
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		GlobalMenuScale.push(ctx, this.width, this.height, menuScale);
+		mouseX = (int) Math.round(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale));
+		mouseY = (int) Math.round(GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
 
 		try {
 			CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
@@ -138,8 +143,8 @@ public class VoidBackpackScreen extends Screen {
 			String title = "VOID BACKPACK";
 			String sub = s.backpackUsed + " / " + VoidBackpackFeature.TOTAL_SLOTS
 					+ (langIndonesian ? " · 5 Hal" : " · 5 Pages");
-			ctx.drawString(this.font, title, panelX + 33, panelY + 6, CrimsonTheme.TEXT_PRIMARY);
-			ctx.drawString(this.font, sub, panelX + 33, panelY + 17, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.font, title, panelX + 33, panelY + 6, CrimsonTheme.TEXT_PRIMARY);
+			VoidTypography.draw(ctx, this.font, sub, panelX + 33, panelY + 17, CrimsonTheme.TEXT_MUTED);
 
 			// Header Right Controls: [Dashboard] [EN/ID] [✕]
 			int closeX = panelX + panelW - 23;
@@ -155,13 +160,13 @@ public class VoidBackpackScreen extends Screen {
 			addLeftClick(langX, btnY, langW, 17, () -> {
 				langIndonesian = !langIndonesian;
 				if (this.searchInput != null) {
-					this.searchInput.setHint(Component.literal(langIndonesian ? "Cari..." : "Search...")
+					this.searchInput.setUiHint(Component.literal(langIndonesian ? "Cari..." : "Search...")
 							.withStyle(ChatFormatting.DARK_GRAY));
 				}
 			});
 
 			String dashLbl = langIndonesian ? "Menu" : "Dashboard";
-			int dashW = this.font.width(dashLbl) + 12;
+			int dashW = VoidTypography.width(this.font, dashLbl) + 12;
 			int dashX = langX - 4 - dashW;
 			CrimsonTheme.drawSubtleButton(ctx, this.font, dashX, btnY, dashW, 17, dashLbl, false,
 					inRect(mouseX, mouseY, dashX, btnY, dashW, 17));
@@ -179,12 +184,14 @@ public class VoidBackpackScreen extends Screen {
 			renderLeftBackpackPane(ctx, s, mouseX, mouseY, delta);
 			renderRightPlayerPane(ctx, s, mouseX, mouseY);
 
-			if (!this.hoveredTooltipStack.isEmpty()) {
-				ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, mouseX, mouseY);
-			}
 			renderToastBanner(ctx, s);
 		} catch (Throwable t) {
 			VoidMod.LOGGER.error("Error rendering VoidBackpackScreen", t);
+		} finally {
+			GlobalMenuScale.pop(ctx);
+		}
+		if (!this.hoveredTooltipStack.isEmpty()) {
+			ctx.setTooltipForNextFrame(this.font, this.hoveredTooltipStack, rawMouseX, rawMouseY);
 		}
 	}
 
@@ -233,10 +240,10 @@ public class VoidBackpackScreen extends Screen {
 			String cLbl = langIndonesian ? CAT_ID[c] : CAT_EN[c];
 			GuiCompat.push(ctx);
 			float sc = 0.72F;
-			float tw = this.font.width(cLbl) * sc;
+			float tw = VoidTypography.width(this.font, cLbl) * sc;
 			GuiCompat.translate(ctx, cx + (w - tw) * 0.5F, curY + 2.8F);
 			GuiCompat.scale(ctx, sc, sc);
-			ctx.drawString(this.font, cLbl, 0, 0, active ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, this.font, cLbl, 0, 0, active ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
 			GuiCompat.pop(ctx);
 			addLeftClick(cx, curY, w, 12, () -> s.backpackCategoryFilter = catVal);
 		}
@@ -246,12 +253,12 @@ public class VoidBackpackScreen extends Screen {
 		CrimsonTheme.drawRoundedRect(ctx, lx, curY, lw, 15, 4.0F, CrimsonTheme.BG_INPUT);
 		CrimsonTheme.drawRoundedOutline(ctx, lx, curY, lw, 15, 4.0F, 0.5F,
 				(searchInput != null && searchInput.isFocused()) ? 0xFFC084FC : CrimsonTheme.BORDER_SUBTLE);
-		ctx.drawString(this.font, "⌕", lx + 4, curY + 3, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, this.font, "⌕", lx + 4, curY + 3, CrimsonTheme.TEXT_MUTED);
 		if (this.searchInput != null) {
 			this.searchInput.setX(lx + 14);
 			this.searchInput.setY(curY + 3);
 			this.searchInput.setWidth(Math.max(50, lw - 18));
-			this.searchInput.render(ctx, mx, my, delta);
+			this.searchInput.renderCustom(ctx, mx, my, delta);
 		}
 		curY += 18;
 
@@ -310,10 +317,10 @@ public class VoidBackpackScreen extends Screen {
 					: "L-Click: Take · R-Click: ½";
 			GuiCompat.push(ctx);
 			float sc = 0.72F;
-			float hw = this.font.width(hint) * sc;
+			float hw = VoidTypography.width(this.font, hint) * sc;
 			GuiCompat.translate(ctx, lx + (lw - hw) * 0.5F, hintY);
 			GuiCompat.scale(ctx, sc, sc);
-			ctx.drawString(this.font, hint, 0, 0, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, this.font, hint, 0, 0, CrimsonTheme.TEXT_MUTED);
 			GuiCompat.pop(ctx);
 		}
 	}
@@ -391,7 +398,7 @@ public class VoidBackpackScreen extends Screen {
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, rx + 2, curY);
 		GuiCompat.scale(ctx, 0.74F, 0.74F);
-		ctx.drawString(this.font, bagHeader, 0, 0, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, this.font, bagHeader, 0, 0, CrimsonTheme.TEXT_SECONDARY);
 		GuiCompat.pop(ctx);
 		curY += 9;
 
@@ -511,13 +518,13 @@ public class VoidBackpackScreen extends Screen {
 		}
 		float alpha = Math.min(1.0F, rem / 320.0F);
 		int a = Math.round(alpha * 235.0F);
-		int tw = this.font.width(s.toastText) + 22;
+		int tw = VoidTypography.width(this.font, s.toastText) + 22;
 		int tx = (this.width - tw) / 2;
 		int ty = Math.max(4, panelY - 21);
 		int border = s.toastOk ? CrimsonTheme.withAlpha(0xFF23D17B, a) : CrimsonTheme.withAlpha(0xFFFF4264, a);
 		CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw, 17, 5.0F, CrimsonTheme.withAlpha(0xFF09131D, a));
 		CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw, 17, 5.0F, 0.6F, border);
-		ctx.drawString(this.font, s.toastText, tx + 11, ty + 4,
+		VoidTypography.draw(ctx, this.font, s.toastText, tx + 11, ty + 4,
 				CrimsonTheme.withAlpha(s.toastOk ? 0xFFE6FFF4 : 0xFFFFE6EA, a));
 	}
 
@@ -528,16 +535,25 @@ public class VoidBackpackScreen extends Screen {
 	}
 
 	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		super.mouseMoved(GlobalMenuScale.toMenuX(mouseX, this.width, menuScale),
+				GlobalMenuScale.toMenuY(mouseY, this.height, menuScale));
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-		double mx = click.x();
-		double my = click.y();
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		double mx = menuClick.x();
+		double my = menuClick.y();
 		int btn = click.button();
 
 		if (this.searchInput != null) {
 			boolean insideSearch = inRect(mx, my, this.searchInput.getX() - 12, this.searchInput.getY() - 3,
 					this.searchInput.getWidth() + 16, 15);
 			this.searchInput.setFocused(insideSearch);
-			if (insideSearch && this.searchInput.mouseClicked(click, doubled)) {
+			if (insideSearch && this.searchInput.mouseClicked(menuClick, doubled)) {
 				return true;
 			}
 		}
@@ -553,7 +569,29 @@ public class VoidBackpackScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		return super.mouseClicked(menuClick, doubled);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		MouseButtonEvent menuClick = GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale);
+		return super.mouseDragged(menuClick, GlobalMenuScale.toMenuDelta(deltaX, menuScale),
+				GlobalMenuScale.toMenuDelta(deltaY, menuScale));
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent click) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		return super.mouseReleased(GlobalMenuScale.toMenuEvent(click, this.width, this.height, menuScale));
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		float menuScale = GlobalMenuScale.fit(this.width, this.height, this.panelW, this.panelH);
+		mouseX = GlobalMenuScale.toMenuX(mouseX, this.width, menuScale);
+		mouseY = GlobalMenuScale.toMenuY(mouseY, this.height, menuScale);
+		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
 	}
 
 	@Override

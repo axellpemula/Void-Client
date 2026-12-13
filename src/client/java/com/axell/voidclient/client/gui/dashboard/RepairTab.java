@@ -42,18 +42,18 @@ final class RepairTab extends DashboardTab {
 		if (!liveStack.isEmpty()) {
 			ctx.renderItem(liveStack, x + 8, y + 6);
 			ctx.renderItemDecorations(this.textRenderer, liveStack, x + 8, y + 6);
-			ctx.drawString(textRenderer, trimToWidth(liveStack.getHoverName().getString(), w - 42), x + 32, y + 5, CrimsonTheme.GOLD);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(liveStack.getHoverName().getString(), w - 42), x + 32, y + 5, CrimsonTheme.GOLD);
 			if (liveStack.isDamageableItem()) {
 				int rem = liveStack.getMaxDamage() - liveStack.getDamageValue();
-				ctx.drawString(textRenderer, rem + " / " + liveStack.getMaxDamage() + " Durability", x + 32, y + 16, CrimsonTheme.TEXT_SECONDARY);
+				VoidTypography.draw(ctx, textRenderer, rem + " / " + liveStack.getMaxDamage() + " Durability", x + 32, y + 16, CrimsonTheme.TEXT_SECONDARY);
 			} else {
-				ctx.drawString(textRenderer, "Ready", x + 32, y + 16, CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, textRenderer, "Ready", x + 32, y + 16, CrimsonTheme.TEXT_MUTED);
 			}
 			if (hov && inRect(mx, my, x + 6, y + 4, 20, 20)) {
 				dash.hoveredTooltipStack = liveStack;
 			}
 		} else {
-			ctx.drawString(textRenderer, "Hold an item in mainhand",
+			VoidTypography.draw(ctx, textRenderer, "Hold an item in mainhand",
 					x + 32, y + 10, CrimsonTheme.TEXT_MUTED);
 		}
 		return y + 32;

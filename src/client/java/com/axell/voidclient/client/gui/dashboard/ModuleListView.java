@@ -1,5 +1,7 @@
 package com.axell.voidclient.client.gui.dashboard;
 
+import com.axell.voidclient.client.gui.VoidTypography;
+
 import com.axell.voidclient.client.meteor.settings.ColorListSetting;
 import com.axell.voidclient.client.meteor.systems.hud.Hud;
 import com.axell.voidclient.client.meteor.systems.hud.HudElement;
@@ -219,7 +221,7 @@ final class ModuleListView extends DashboardTab {
 
 		if (list.isEmpty()) {
 			String empty = !q.isEmpty() ? "No results" : (cat == NavCategory.FAVORITES ? "Star a feature to pin it here" : "Nothing here yet");
-			ctx.drawString(textRenderer, empty, x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, empty, x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
 			return y + 14;
 		}
 
@@ -234,8 +236,8 @@ final class ModuleListView extends DashboardTab {
 	private int pageRow(GuiGraphics ctx, ClientStateSnapshot s, Entry e, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov, e.active(s) ? CrimsonTheme.EMERALD : 0);
-		ctx.drawString(textRenderer, trimToWidth(e.name(), w - 46), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(textRenderer, "›", x + w - 11, y + 6, hov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(e.name(), w - 46), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, "›", x + w - 11, y + 6, hov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 
 		addClippedClick(x, y, w, ROW_H, clipTop, clipBot, () -> dash.openPage(e.tab()));
 		drawStar(ctx, e, x + w - 28, y, hov, clipTop, clipBot, mx, my);
@@ -247,13 +249,13 @@ final class ModuleListView extends DashboardTab {
 		boolean open = dash.expandedModule == m;
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, m.isActive() ? CrimsonTheme.CRIMSON : 0);
-		ctx.drawString(textRenderer, trimToWidth(m.title, w - 76), x + 8, y + 6,
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(m.title, w - 76), x + 8, y + 6,
 				m.isActive() || hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 		if (m.keybind.isSet()) {
-			String key = trimToWidth(m.keybind.toString(), 40);
-			int kw = textRenderer.width(key);
+			String key = VoidTypography.trimMonoToWidth(textRenderer, m.keybind.toString(), 40);
+			int kw = VoidTypography.monoWidth(textRenderer, key);
 			int kx = x + w - 62 - kw;
-			if (kx > x + 8 + textRenderer.width(m.title) + 6) ctx.drawString(textRenderer, key, kx, y + 6, CrimsonTheme.TEXT_MUTED);
+			if (kx > x + 8 + VoidTypography.width(textRenderer, m.title) + 6) VoidTypography.drawMono(ctx, textRenderer, key, kx, y + 6, CrimsonTheme.TEXT_MUTED);
 		}
 		CrimsonTheme.drawPillSwitch(ctx, x + w - 36, y + 3, m.isActive(), hov);
 		if (hov && !m.description.isEmpty()) dash.hoveredCustomTip = m.description;
@@ -271,7 +273,7 @@ final class ModuleListView extends DashboardTab {
 		boolean fav = e.favorite();
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, sx - 2, y, 14, ROW_H);
 		if (fav || rowHover) {
-			ctx.drawString(textRenderer, fav ? "★" : "☆", sx, y + 6, fav ? CrimsonTheme.GOLD : (hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED));
+			VoidTypography.draw(ctx, textRenderer, fav ? "★" : "☆", sx, y + 6, fav ? CrimsonTheme.GOLD : (hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED));
 		}
 		addClippedClick(sx - 2, y, 14, ROW_H, clipTop, clipBot, e::toggleFavorite);
 	}
@@ -311,7 +313,7 @@ final class ModuleListView extends DashboardTab {
 			}
 			if (!any) continue;
 			if (groupTitles) {
-				ctx.drawString(textRenderer, group.name, x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, textRenderer, group.name, x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
 				y += 13;
 			}
 			for (Setting<?> st : group) {
@@ -335,10 +337,10 @@ final class ModuleListView extends DashboardTab {
 			boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 			CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, bm.isActive() ? CrimsonTheme.CRIMSON : 0);
 			String label = bm.getName() + "  " + bm.getTypeName() + " · " + bm.getDimension();
-			ctx.drawString(textRenderer, trimToWidth(label, w - 70), x + 8, y + 6, hov || bm.isActive() ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(label, w - 70), x + 8, y + 6, hov || bm.isActive() ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 			CrimsonTheme.drawPillSwitch(ctx, x + w - 36, y + 3, bm.isActive(), hov);
 			boolean delHov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x + w - 56, y, 16, ROW_H);
-			ctx.drawString(textRenderer, "✕", x + w - 52, y + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "✕", x + w - 52, y + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 
 			addClippedClick(x, y, w, ROW_H, clipTop, clipBot, () -> {
 				if (!openColors.remove(id)) openColors.add(id);
@@ -372,7 +374,7 @@ final class ModuleListView extends DashboardTab {
 	// ------------------------------------------------------------------ Notebot (Meteor: Notebot#getWidget + NotebotSongsScreen)
 
 	private int notebotPanel(GuiGraphics ctx, Notebot notebot, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
-		ctx.drawString(textRenderer, trimToWidth(notebot.getStatus(), w - 4), x + 2, y + 2, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(notebot.getStatus(), w - 4), x + 2, y + 2, CrimsonTheme.TEXT_SECONDARY);
 		y += 14;
 
 		int third = (w - 8) / 3;
@@ -389,7 +391,7 @@ final class ModuleListView extends DashboardTab {
 
 		List<File> songs = Notebot.getSongFiles();
 		if (songs.isEmpty()) {
-			ctx.drawString(textRenderer, "No .nbs / .txt songs in config/void_client/notebot", x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No .nbs / .txt songs in config/void_client/notebot", x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
 			return y + 16;
 		}
 
@@ -400,7 +402,7 @@ final class ModuleListView extends DashboardTab {
 			File song = songs.get(i);
 			boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 			CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov, 0);
-			ctx.drawString(textRenderer, trimToWidth(song.getName(), w - 120), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth(song.getName(), w - 120), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 			drawActionBtn(ctx, x + w - 108, y + 2, 52, ROW_H - 4, "Preview", CrimsonTheme.CRIMSON_DARK, clipTop, clipBot, mx, my, () -> notebot.previewSong(song));
 			drawActionBtn(ctx, x + w - 52, y + 2, 48, ROW_H - 4, "Play", CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, () -> notebot.loadSong(song));
 			y += ROW_H + 3;
@@ -417,7 +419,7 @@ final class ModuleListView extends DashboardTab {
 	// ------------------------------------------------------------------ Swarm (Meteor: Swarm#getWidget)
 
 	private int swarmPanel(GuiGraphics ctx, Swarm swarm, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
-		ctx.drawString(textRenderer, trimToWidth(swarm.getStatus(), w - 4), x + 2, y + 2, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(swarm.getStatus(), w - 4), x + 2, y + 2, CrimsonTheme.TEXT_SECONDARY);
 		y += 14;
 		int third = (w - 8) / 3;
 		drawActionBtn(ctx, x, y, third, 16, "Start", CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, swarm::start);
@@ -528,7 +530,7 @@ final class ModuleListView extends DashboardTab {
 
 		int ix = x + 8, iw = w - 8;
 		if (blocks.isEmpty()) {
-			ctx.drawString(textRenderer, "Add blocks first", ix + 2, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "Add blocks first", ix + 2, y + 2, CrimsonTheme.TEXT_MUTED);
 			return y + 14;
 		}
 		for (Block block : blocks) {
@@ -540,7 +542,7 @@ final class ModuleListView extends DashboardTab {
 					clipTop, clipBot, mx, my);
 			if (custom != null) {
 				boolean delHov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, ix + iw - 16, rowY, 16, ROW_H);
-				ctx.drawString(textRenderer, "✕", ix + iw - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+				VoidTypography.draw(ctx, textRenderer, "✕", ix + iw - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 				addClippedClick(ix + iw - 16, rowY, 16, ROW_H, clipTop, clipBot, () -> {
 					bds.get().remove(block);
 					pendingBlockData.remove(bid);
@@ -571,9 +573,9 @@ final class ModuleListView extends DashboardTab {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, 0);
 		String v = trimToWidth(value, Math.max(30, w / 2 - 8));
-		int vw = textRenderer.width(v);
-		ctx.drawString(textRenderer, trimToWidth(title, w - vw - 24), x + 8, y + 6, hov || open ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(textRenderer, v, x + w - vw - 8, y + 6, CrimsonTheme.CRIMSON_BRIGHT);
+		int vw = VoidTypography.width(textRenderer, v);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(title, w - vw - 24), x + 8, y + 6, hov || open ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, v, x + w - vw - 8, y + 6, CrimsonTheme.CRIMSON_BRIGHT);
 		addClippedClick(x, y, w, ROW_H, clipTop, clipBot, () -> {
 			if (!openColors.remove(id)) openColors.add(id);
 		});
@@ -608,7 +610,7 @@ final class ModuleListView extends DashboardTab {
 		boolean open = openColors.contains(id);
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, 0);
-		ctx.drawString(textRenderer, trimToWidth(title, w - 50), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(title, w - 50), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 		int sw = 22;
 		CrimsonTheme.drawRoundedRect(ctx, x + w - sw - 6, y + 5, sw, 10, 3.0F, 0xFF000000 | (c.getPacked() & 0xFFFFFF));
 		CrimsonTheme.drawRoundedOutline(ctx, x + w - sw - 6, y + 5, sw, 10, 3.0F, 0.55F, CrimsonTheme.BORDER_SUBTLE);
@@ -643,7 +645,7 @@ final class ModuleListView extends DashboardTab {
 			y = colorEditor(ctx, id + "/" + i, "#" + i, c, cls::onChanged, ix, y, iw - 20, clipTop, clipBot, mx, my);
 			final int index = i;
 			boolean delHov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, ix + iw - 16, rowY, 16, ROW_H);
-			ctx.drawString(textRenderer, "✕", ix + iw - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "✕", ix + iw - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 			addClippedClick(ix + iw - 16, rowY, 16, ROW_H, clipTop, clipBot, () -> {
 				if (index < cls.get().size()) {
 					cls.get().remove(index);
@@ -672,7 +674,7 @@ final class ModuleListView extends DashboardTab {
 
 	private int hudPanel(GuiGraphics ctx, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
 		if (!hudReady()) {
-			ctx.drawString(textRenderer, "HUD not loaded", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "HUD not loaded", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
 			return y + 14;
 		}
 		Hud hud = Hud.get();
@@ -708,7 +710,7 @@ final class ModuleListView extends DashboardTab {
 		CrimsonTheme.drawSectionHeader(ctx, textRenderer, x, y, w, "ELEMENTS (" + hud.getElements().size() + ")");
 		y += 18;
 		if (hud.getElements().isEmpty()) {
-			ctx.drawString(textRenderer, "No elements, add one below or load the Meteor layout", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No elements, add one below or load the Meteor layout", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
 			y += 16;
 		}
 		for (HudElement e : new ArrayList<>(hud.getElements())) y = hudElementRow(ctx, hud, e, x, y, w, clipTop, clipBot, mx, my);
@@ -725,13 +727,13 @@ final class ModuleListView extends DashboardTab {
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, e.isActive() ? CrimsonTheme.CRIMSON : 0);
 		String pos = e.box.xAnchor + " " + e.box.yAnchor;
-		ctx.drawString(textRenderer, trimToWidth(e.info.title, w - 76), x + 8, y + 6, e.isActive() || hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-		int pw = textRenderer.width(pos);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(e.info.title, w - 76), x + 8, y + 6, e.isActive() || hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		int pw = VoidTypography.width(textRenderer, pos);
 		int px = x + w - 62 - pw;
-		if (px > x + 8 + textRenderer.width(e.info.title) + 6) ctx.drawString(textRenderer, pos, px, y + 6, CrimsonTheme.TEXT_MUTED);
+		if (px > x + 8 + VoidTypography.width(textRenderer, e.info.title) + 6) VoidTypography.draw(ctx, textRenderer, pos, px, y + 6, CrimsonTheme.TEXT_MUTED);
 		CrimsonTheme.drawPillSwitch(ctx, x + w - 36, y + 3, e.isActive(), hov);
 		boolean delHov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x + w - 56, y, 16, ROW_H);
-		ctx.drawString(textRenderer, "✕", x + w - 52, y + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, textRenderer, "✕", x + w - 52, y + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 		if (hov && !e.info.description.isEmpty()) dash.hoveredCustomTip = e.info.description;
 
 		addClippedClick(x, y, w, ROW_H, clipTop, clipBot, () -> VoidDashboardScreen.expandedHudElement = open ? null : e);
@@ -802,21 +804,21 @@ final class ModuleListView extends DashboardTab {
 
 	private int accountsPanel(GuiGraphics ctx, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
 		if (!accountsReady()) {
-			ctx.drawString(textRenderer, "Accounts not loaded", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "Accounts not loaded", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
 			return y + 14;
 		}
 
 		// current session
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, false, CrimsonTheme.EMERALD);
 		String user = client.getUser().getName();
-		ctx.drawString(textRenderer, "Logged in as", x + 8, y + 6, CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(textRenderer, trimToWidth(user, w - 90), x + 14 + textRenderer.width("Logged in as"), y + 6, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.draw(ctx, textRenderer, "Logged in as", x + 8, y + 6, CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(user, w - 90), x + 14 + VoidTypography.width(textRenderer, "Logged in as"), y + 6, CrimsonTheme.TEXT_PRIMARY);
 		y += ROW_H + 3;
 
 		String status = AccountsController.busy() && AccountsController.status.isEmpty() ? "Working..." : AccountsController.status;
 		if (!status.isEmpty()) {
 			int color = AccountsController.statusError ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED;
-			ctx.drawString(textRenderer, trimToWidth((AccountsController.busy() ? "… " : "") + status, w - 8), x + 4, y + 2, color);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth((AccountsController.busy() ? "… " : "") + status, w - 8), x + 4, y + 2, color);
 			y += 14;
 		}
 
@@ -826,7 +828,7 @@ final class ModuleListView extends DashboardTab {
 		CrimsonTheme.drawSectionHeader(ctx, textRenderer, x, y, w, "ACCOUNTS (" + list.size() + ")");
 		y += 18;
 		if (list.isEmpty()) {
-			ctx.drawString(textRenderer, "No accounts yet, add one below", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "No accounts yet, add one below", x + 6, y + 2, CrimsonTheme.TEXT_MUTED);
 			y += 16;
 		}
 		for (Account<?> account : list) y = accountRow(ctx, account, user, x, y, w, clipTop, clipBot, mx, my);
@@ -849,7 +851,7 @@ final class ModuleListView extends DashboardTab {
 			});
 			drawActionBtn(ctx, x + half + 4, y, w - half - 4, 16, "Cancel", CrimsonTheme.CRIMSON_DARK, clipTop, clipBot, mx, my, AccountsController::cancelMicrosoft);
 			y += 22;
-			ctx.drawString(textRenderer, trimToWidth("If the link does not open, copy it into your browser", w - 8), x + 4, y, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth("If the link does not open, copy it into your browser", w - 8), x + 4, y, CrimsonTheme.TEXT_MUTED);
 			y += 14;
 		}
 		return y;
@@ -867,7 +869,7 @@ final class ModuleListView extends DashboardTab {
 		} else {
 			CrimsonTheme.drawRoundedRect(ctx, x + 5, y + 3, 14, 14, 3.0F, CrimsonTheme.BG_INPUT);
 			String initial = account.getUsername().isEmpty() ? "?" : account.getUsername().substring(0, 1).toUpperCase(Locale.ROOT);
-			ctx.drawString(textRenderer, initial, x + 12 - textRenderer.width(initial) / 2, y + 6, CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, textRenderer, initial, x + 12 - VoidTypography.width(textRenderer, initial) / 2, y + 6, CrimsonTheme.TEXT_SECONDARY);
 		}
 
 		// buttons from the right: remove, login, copy token
@@ -897,12 +899,12 @@ final class ModuleListView extends DashboardTab {
 		}
 
 		String type = "(" + account.getType() + ")";
-		int tw = textRenderer.width(type);
+		int tw = VoidTypography.width(textRenderer, type);
 		int nameX = x + 24;
 		int typeX = bx - 6 - tw;
-		ctx.drawString(textRenderer, trimToWidth(account.getUsername(), Math.max(20, typeX - nameX - 6)), nameX, y + 6,
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(account.getUsername(), Math.max(20, typeX - nameX - 6)), nameX, y + 6,
 				current ? CrimsonTheme.EMERALD : (hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY));
-		if (typeX > nameX + 30) ctx.drawString(textRenderer, type, typeX, y + 6, CrimsonTheme.TEXT_MUTED);
+		if (typeX > nameX + 30) VoidTypography.draw(ctx, textRenderer, type, typeX, y + 6, CrimsonTheme.TEXT_MUTED);
 		return y + ROW_H + 3;
 	}
 
@@ -918,9 +920,9 @@ final class ModuleListView extends DashboardTab {
 
 	private int baritonePanel(GuiGraphics ctx, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
 		if (!BaritoneUtils.IS_AVAILABLE) {
-			ctx.drawString(textRenderer, "Baritone is not installed.", x + 6, y + 2, CrimsonTheme.TEXT_SECONDARY);
-			ctx.drawString(textRenderer, trimToWidth("Install a Baritone api-fabric build for this Minecraft version", w - 12), x + 6, y + 16, CrimsonTheme.TEXT_MUTED);
-			ctx.drawString(textRenderer, trimToWidth("to enable Excavator, Swarm pathing and click-to-path.", w - 12), x + 6, y + 28, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "Baritone is not installed.", x + 6, y + 2, CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth("Install a Baritone api-fabric build for this Minecraft version", w - 12), x + 6, y + 16, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, trimToWidth("to enable Excavator, Swarm pathing and click-to-path.", w - 12), x + 6, y + 28, CrimsonTheme.TEXT_MUTED);
 			return y + 44;
 		}
 		IPathManager.ISettings pathSettings = PathManagers.get().getSettings();
@@ -930,7 +932,7 @@ final class ModuleListView extends DashboardTab {
 			settings.onActivated();
 		}
 
-		ctx.drawString(textRenderer, trimToWidth("Path manager: " + PathManagers.get().getName(), w - 8), x + 4, y + 2, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth("Path manager: " + PathManagers.get().getName(), w - 8), x + 4, y + 2, CrimsonTheme.TEXT_MUTED);
 		y += 14;
 		drawActionBtn(ctx, x, y, w, 16, "Save to Baritone settings.txt", CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, pathSettings::save);
 		y += 22;
@@ -939,7 +941,7 @@ final class ModuleListView extends DashboardTab {
 
 	/** Custom keys of the Keyboard HUD (Meteor: KeyboardHud#fillTable + CustomKeySettingScreen). */
 	private int keyboardKeys(GuiGraphics ctx, String id, KeyboardHud kb, int x, int y, int w, int clipTop, int clipBot, int mx, int my) {
-		ctx.drawString(textRenderer, "Custom keys", x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
+		VoidTypography.draw(ctx, textRenderer, "Custom keys", x + 2, y + 2, CrimsonTheme.TEXT_MUTED);
 		y += 13;
 		for (KeyboardHud.Key key : new ArrayList<>(kb.getCustomKeys())) {
 			String kid = id + "/key/" + System.identityHashCode(key);
@@ -947,7 +949,7 @@ final class ModuleListView extends DashboardTab {
 			int rowY = y;
 			y = expandRow(ctx, kid, "Key", key.keybind.toString(), open, x, y, w - 20, clipTop, clipBot, mx, my);
 			boolean delHov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x + w - 16, rowY, 16, ROW_H);
-			ctx.drawString(textRenderer, "✕", x + w - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, "✕", x + w - 12, rowY + 6, delHov ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 			addClippedClick(x + w - 16, rowY, 16, ROW_H, clipTop, clipBot, () -> {
 				kb.removeCustomKey(key);
 				openColors.remove(kid);
@@ -974,10 +976,10 @@ final class ModuleListView extends DashboardTab {
 		boolean open = presets && openColors.contains(id);
 		boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, ROW_H);
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || open, 0);
-		ctx.drawString(textRenderer, trimToWidth(info.title, w - 90), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(info.title, w - 90), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 		if (presets) {
 			String pl = info.presets.size() + " presets " + (open ? "−" : "+");
-			ctx.drawString(textRenderer, pl, x + w - 34 - textRenderer.width(pl), y + 6, CrimsonTheme.TEXT_MUTED);
+			VoidTypography.draw(ctx, textRenderer, pl, x + w - 34 - VoidTypography.width(textRenderer, pl), y + 6, CrimsonTheme.TEXT_MUTED);
 		}
 		if (hov && !info.description.isEmpty()) dash.hoveredCustomTip = info.description;
 		if (presets) addClippedClick(x, y, w - 30, ROW_H, clipTop, clipBot, () -> {
@@ -1033,14 +1035,14 @@ final class ModuleListView extends DashboardTab {
 
 	private int textEditRow(GuiGraphics ctx, String title, int x, int y, int w, int mx, int my) {
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, true, CrimsonTheme.CRIMSON);
-		int titleW = Math.min(w / 2, textRenderer.width(title));
-		ctx.drawString(textRenderer, trimToWidth(title, w / 2), x + 8, y + 6, CrimsonTheme.TEXT_PRIMARY);
+		int titleW = Math.min(w / 2, VoidTypography.width(textRenderer, title));
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(title, w / 2), x + 8, y + 6, CrimsonTheme.TEXT_PRIMARY);
 		int bx = x + 8 + titleW + 8;
 		int bw = Math.max(30, x + w - 6 - bx);
 		CrimsonTheme.drawRoundedRect(ctx, bx, y + 3, bw, 14, 4.0F, CrimsonTheme.BG_INPUT);
 		CrimsonTheme.drawRoundedOutline(ctx, bx, y + 3, bw, 14, 4.0F, 0.55F, CrimsonTheme.CRIMSON_BRIGHT);
 		dash.placeStringInput(bx + 4, y + 6, bw - 8);
-		dash.stringInput.render(ctx, mx, my, 0.0F);
+		dash.stringInput.renderCustom(ctx, mx, my, 0.0F);
 		return y + ROW_H + 3;
 	}
 
@@ -1072,9 +1074,9 @@ final class ModuleListView extends DashboardTab {
 		CrimsonTheme.drawCard(ctx, x, y, w, ROW_H, hov || highlight, highlight ? CrimsonTheme.GOLD : 0);
 		int maxValueW = Math.max(30, w / 2 - 8);
 		String v = trimToWidth(value, maxValueW);
-		int vw = textRenderer.width(v);
-		ctx.drawString(textRenderer, trimToWidth(title, w - vw - 24), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
-		ctx.drawString(textRenderer, v, x + w - vw - 8, y + 6, highlight ? CrimsonTheme.GOLD : (onClick == null ? CrimsonTheme.TEXT_MUTED : CrimsonTheme.CRIMSON_BRIGHT));
+		int vw = VoidTypography.width(textRenderer, v);
+		VoidTypography.draw(ctx, textRenderer, trimToWidth(title, w - vw - 24), x + 8, y + 6, hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
+		VoidTypography.draw(ctx, textRenderer, v, x + w - vw - 8, y + 6, highlight ? CrimsonTheme.GOLD : (onClick == null ? CrimsonTheme.TEXT_MUTED : CrimsonTheme.CRIMSON_BRIGHT));
 		if (onClick != null) addClippedClick(x, y, w, ROW_H, clipTop, clipBot, onClick);
 		return y + ROW_H + 3;
 	}

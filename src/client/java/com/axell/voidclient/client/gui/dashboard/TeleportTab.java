@@ -120,7 +120,7 @@ final class TeleportTab extends DashboardTab {
 				if (!q.isEmpty() && !pName.toLowerCase(Locale.ROOT).contains(q)) continue;
 				boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, x, y, w, 20);
 				CrimsonTheme.drawCard(ctx, x, y, w, 20, hov, CrimsonTheme.CYAN);
-				ctx.drawString(textRenderer, pName, x + 8, y + 6, CrimsonTheme.TEXT_PRIMARY);
+				VoidTypography.draw(ctx, textRenderer, pName, x + 8, y + 6, CrimsonTheme.TEXT_PRIMARY);
 				drawActionBtn(ctx, x + w - 58, y + 2, 54, 16, "Teleport", CrimsonTheme.CRIMSON, clipTop, clipBot, mx, my, () -> {
 					JsonObject o = new JsonObject();
 					o.addProperty("target", pName);

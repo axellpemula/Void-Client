@@ -57,7 +57,7 @@ final class VeinTreeTab extends DashboardTab {
 				boolean star = on && ore.in(s.apPriorityMask);
 				boolean hov = inClip(mx, my, clipTop, clipBot) && inRect(mx, my, cx, y, half, 20);
 				CrimsonTheme.drawCard(ctx, cx, y, half, 20, hov, star ? CrimsonTheme.GOLD : (on ? CrimsonTheme.CRIMSON : 0));
-				ctx.drawString(textRenderer, (star ? "★ " : "") + ore.label, cx + 7, y + 6,
+				VoidTypography.draw(ctx, textRenderer, (star ? "★ " : "") + ore.label, cx + 7, y + 6,
 						star ? CrimsonTheme.GOLD : (on ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_MUTED));
 				CrimsonTheme.drawPillSwitch(ctx, cx + half - 34, y + 3, on, hov);
 				addClippedClick(cx, y, half, 20, clipTop, clipBot, () -> {
