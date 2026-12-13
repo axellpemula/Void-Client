@@ -1,56 +1,50 @@
 package com.axell.voidclient.client.gui;
 
-import com.axell.voidclient.VoidMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
-/** Shared font assets and metrics for Void-owned UI. Vanilla game text is left untouched. */
+/** Shared text drawing and measurement helpers using Minecraft's built-in font. */
 public final class VoidTypography {
-	public static final Identifier UI_FONT = Identifier.fromNamespaceAndPath(VoidMod.MOD_ID, "ui");
-	public static final Identifier MONO_FONT = Identifier.fromNamespaceAndPath(VoidMod.MOD_ID, "mono");
-
 	private static final String ELLIPSIS = "…";
 
 	private VoidTypography() {
 	}
 
+	/** UI text uses the unmodified Minecraft font. */
 	public static MutableComponent ui(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)));
+		return Component.literal(text);
 	}
 
+	/** Preserve the existing bold emphasis while using Minecraft's built-in font. */
 	public static MutableComponent uiBold(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)).withBold(true));
+		return Component.literal(text).withStyle(style -> style.withBold(true));
 	}
 
+	/** Numeric and code-like values also use the unmodified Minecraft font. */
 	public static MutableComponent mono(String text) {
-		return Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(MONO_FONT)));
+		return Component.literal(text);
 	}
 
-	/** Preserve existing inline formatting while inheriting the Void UI face. */
 	public static MutableComponent ui(Component text) {
-		return text.copy().withStyle(style -> style.withFont(new FontDescription.Resource(UI_FONT)));
+		return text.copy();
 	}
 
-	/** Preserve existing inline formatting while inheriting the numeric/keybind face. */
 	public static MutableComponent mono(Component text) {
-		return text.copy().withStyle(style -> style.withFont(new FontDescription.Resource(MONO_FONT)));
+		return text.copy();
 	}
 
 	public static void draw(GuiGraphics graphics, Font fallback, String text, int x, int y, int color) {
 		graphics.drawString(fallback, ui(text), x, y, color);
 	}
 
-	/** Draw a pre-styled component without replacing its font (useful for mixed UI/mono labels). */
+	/** Draw a component without overriding its styles or font. */
 	public static void draw(GuiGraphics graphics, Font fallback, Component text, int x, int y, int color) {
 		graphics.drawString(fallback, text, x, y, color);
 	}
 
-	/** Draw a preformatted line whose component styles already include the intended font. */
 	public static void draw(GuiGraphics graphics, Font fallback, FormattedCharSequence text, int x, int y, int color) {
 		graphics.drawString(fallback, text, x, y, color);
 	}
@@ -72,14 +66,13 @@ public final class VoidTypography {
 	}
 
 	public static int width(Font fallback, String text) {
-		return fallback.width(ui(text));
+		return fallback.width(text);
 	}
 
 	public static int boldWidth(Font fallback, String text) {
 		return fallback.width(uiBold(text));
 	}
 
-	/** Width of a pre-styled component, matching {@link #draw(GuiGraphics, Font, Component, int, int, int)}. */
 	public static int width(Font fallback, Component text) {
 		return fallback.width(text);
 	}
@@ -89,10 +82,10 @@ public final class VoidTypography {
 	}
 
 	public static int monoWidth(Font fallback, String text) {
-		return fallback.width(mono(text));
+		return fallback.width(text);
 	}
 
-	/** Build a compact location label with the place name in Inter and coordinates in JetBrains Mono. */
+	/** Build a compact location label while measuring all text with the default Minecraft font. */
 	public static Component coordinates(Font fallback, String prefix, String coordinates, int maxWidth) {
 		if (maxWidth <= 0) {
 			return ui("");
@@ -104,7 +97,7 @@ public final class VoidTypography {
 		return ui(visiblePrefix).append(mono(visibleCoordinates));
 	}
 
-	/** Truncate without splitting a supplementary Unicode character, using the same font as drawing. */
+	/** Truncate without splitting a supplementary Unicode character. */
 	public static String trimToWidth(Font fallback, String text, int maxWidth) {
 		if (text == null || maxWidth <= 0) {
 			return "";
@@ -120,7 +113,7 @@ public final class VoidTypography {
 		return prefixToWidth(fallback, text, maxWidth - ellipsisWidth) + ELLIPSIS;
 	}
 
-	/** Mono-face version for compact values, coordinates, identifiers and key labels. */
+	/** Truncate a value measured with the same default Minecraft font used for drawing. */
 	public static String trimMonoToWidth(Font fallback, String text, int maxWidth) {
 		if (text == null || maxWidth <= 0) {
 			return "";
