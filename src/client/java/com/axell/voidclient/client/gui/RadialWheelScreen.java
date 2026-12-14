@@ -209,6 +209,7 @@ public class RadialWheelScreen extends Screen {
 		this.renderBackground(ctx, mouseX, mouseY, delta);
 
 		ClientStateSnapshot s = ClientStateSnapshot.INSTANCE;
+		if (CrimsonTheme.getActiveThemeIndex() != s.uiTheme) CrimsonTheme.applyTheme(s.uiTheme);
 		long nowNs = System.nanoTime();
 		float dt = Math.min(0.05F, Math.max(0.0F, (nowNs - this.lastFrameNs) / 1_000_000_000.0F));
 		this.lastFrameNs = nowNs;
@@ -216,7 +217,10 @@ public class RadialWheelScreen extends Screen {
 		// Smooth pop-in scale animation (140ms)
 		float popT = Math.min(1.0F, (System.currentTimeMillis() - this.openMs) / 140.0F);
 		float popEase = 1.0F - (float) Math.pow(1.0F - popT, 3.0D);
-		float scale = 0.72F + 0.28F * popEase;
+		float fitX = (this.width - 32.0F) / (2.0F * (OUTER_R + 6.0F));
+		float fitY = (this.height - 64.0F) / (2.0F * (OUTER_R + 26.0F));
+		float fitScale = Math.max(0.58F, Math.min(1.0F, Math.min(fitX, fitY)));
+		float scale = fitScale * (0.90F + 0.10F * popEase);
 
 		float cx = this.width * 0.5F;
 		float cy = this.height * 0.5F;
@@ -246,9 +250,6 @@ public class RadialWheelScreen extends Screen {
 			this.hoverAnim[i] += (target - this.hoverAnim[i]) * (1.0F - (float) Math.exp(-dt * 20.0F));
 		}
 
-		// Soft subtle ring shadow only right behind the wheel
-		drawRingSector(ctx, cx, cy, (INNER_R - 3.0F) * scale, (OUTER_R + 6.0F) * scale,
-				0.0D, Math.PI * 2.0D, 64, 0x1E000000, 0x00000000);
 
 		double sectorSpan = (Math.PI * 2.0D) / SECTOR_COUNT;
 		double gapRad = Math.toRadians(3.2D);
@@ -260,13 +261,13 @@ public class RadialWheelScreen extends Screen {
 			double a0 = centerAng - sectorSpan * 0.5D + gapRad * 0.5D;
 			double a1 = centerAng + sectorSpan * 0.5D - gapRad * 0.5D;
 
-			float rIn = (INNER_R + hAnim * 2.0F) * scale;
-			float rOut = (OUTER_R + hAnim * 8.5F) * scale;
+			float rIn = (INNER_R + hAnim * 1.0F) * scale;
+			float rOut = (OUTER_R + hAnim * 3.0F) * scale;
 
-			int baseIn = CrimsonTheme.withAlpha(CrimsonTheme.BG_CARD, 108);
-			int baseOut = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 126);
-			int hovIn = CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_DARK, 178);
-			int hovOut = CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 170);
+			int baseIn = CrimsonTheme.withAlpha(CrimsonTheme.BG_CARD, 236);
+			int baseOut = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 238);
+			int hovIn = CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_DARK, 246);
+			int hovOut = CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 242);
 
 			int colIn = CrimsonTheme.lerpColor(baseIn, hovIn, hAnim);
 			int colOut = CrimsonTheme.lerpColor(baseOut, hovOut, hAnim);
@@ -284,18 +285,17 @@ public class RadialWheelScreen extends Screen {
 			drawRingSector(ctx, cx, cy, rIn, rIn + 0.7F * scale, a0, a1, 18, inRim, inRim);
 		}
 
-		// Translucent Central Hub Circle + Thin Rim
+		// Stable center label and a crisp, high-contrast hub.
 		float hubR = (DEADZONE_R + 4.0F) * scale;
-		drawSolidCircle(ctx, false, cx, cy, hubR + 0.85F, CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 140));
-		drawSolidCircle(ctx, false, cx, cy, hubR, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 138));
+		drawSolidCircle(ctx, false, cx, cy, hubR + 0.85F, CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 235));
+		drawSolidCircle(ctx, false, cx, cy, hubR, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 248));
 
 		// Directional pointer dot toward mouse if outside deadzone
 		if (this.hoveredSector >= 0) {
 			double ptrAng = Math.atan2(dy, dx);
 			float px = cx + (float) Math.cos(ptrAng) * (hubR - 4.5F);
 			float py = cy + (float) Math.sin(ptrAng) * (hubR - 4.5F);
-			drawSolidCircle(ctx, true, px, py, 4.2F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 160));
-			drawSolidCircle(ctx, false, px, py, 2.2F, 0xFFFFFFFF);
+			drawSolidCircle(ctx, false, px, py, 3.0F, CrimsonTheme.CRIMSON_BRIGHT);
 		}
 
 		// Draw Crisp 64x64 HD Icons & Status Labels on Each Sector
@@ -315,7 +315,7 @@ public class RadialWheelScreen extends Screen {
 			// Short status tag underneath icon
 			GuiCompat.push(ctx);
 			GuiCompat.translate(ctx, ix, iy + iconSize * 0.5F - 1.0F);
-			GuiCompat.scale(ctx, 0.75F, 0.75F);
+			GuiCompat.scale(ctx, 0.82F, 0.82F);
 			int sw = VoidTypography.width(this.font, info.status());
 			int stCol = info.activeState() ? info.stateColor() : (hAnim > 0.4F ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 			VoidTypography.draw(ctx, this.font, info.status(), -sw / 2, 0, stCol);
@@ -325,7 +325,7 @@ public class RadialWheelScreen extends Screen {
 		// Central Hub Label + Bottom Hint Card
 		if (this.hoveredSector >= 0) {
 			SliceInfo sel = getSliceInfo(this.hoveredSector, s);
-			drawCentered(ctx, "⚡", (int) cx, (int) cy - 11, CrimsonTheme.CRIMSON_BRIGHT);
+			drawCentered(ctx, "SELECT", (int) cx, (int) cy - 9, CrimsonTheme.CRIMSON_BRIGHT);
 			GuiCompat.push(ctx);
 			GuiCompat.translate(ctx, cx, cy + 2.0F);
 			GuiCompat.scale(ctx, 0.78F, 0.78F);
@@ -333,16 +333,18 @@ public class RadialWheelScreen extends Screen {
 			VoidTypography.draw(ctx, this.font, shortTitle, -VoidTypography.width(this.font, shortTitle) / 2, 0, CrimsonTheme.TEXT_PRIMARY);
 			GuiCompat.pop(ctx);
 
-			// Sleek translucent rounded info pill below the wheel
-			int cardW = Math.max(176, VoidTypography.width(this.font, sel.hint()) + 24);
+			// Compact text rail under the radial palette, using the same neutral frame as the dashboard.
+			int cardW = Math.min(this.width - 24, Math.max(176, VoidTypography.width(this.font, sel.hint()) + 24));
 			int cardX = Math.round(cx - cardW * 0.5F);
 			int cardY = Math.min(this.height - 34, Math.round(cy + (OUTER_R + 18.0F) * scale));
 			int pillAccent = sel.activeState() ? sel.stateColor() : CrimsonTheme.CRIMSON_BRIGHT;
-			CrimsonTheme.drawRoundedRect(ctx, cardX, cardY, cardW, 26, 5.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 135));
-			CrimsonTheme.drawRoundedOutline(ctx, cardX, cardY, cardW, 26, 5.0F, 0.55F, CrimsonTheme.withAlpha(pillAccent, 165));
-			CrimsonTheme.drawRoundedRect(ctx, cardX + 2.0F, cardY + 5.0F, 1.2F, 16.0F, 0.6F, CrimsonTheme.withAlpha(pillAccent, 215));
-			drawCentered(ctx, sel.title() + "  ·  " + sel.status(), (int) cx, cardY + 4, CrimsonTheme.TEXT_PRIMARY);
-			drawCentered(ctx, sel.hint(), (int) cx, cardY + 14, CrimsonTheme.TEXT_SECONDARY);
+			CrimsonTheme.drawRoundedRect(ctx, cardX, cardY, cardW, 26, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 248));
+			CrimsonTheme.drawRoundedOutline(ctx, cardX, cardY, cardW, 26, 2.0F, 0.8F, CrimsonTheme.BORDER_OUTER);
+			CrimsonTheme.drawRoundedRect(ctx, cardX + 1.0F, cardY + 4.0F, 2.0F, 18.0F, 0.0F, pillAccent);
+			String summary = VoidTypography.trimToWidth(this.font, sel.title() + "  ·  " + sel.status(), cardW - 12);
+			String hint = VoidTypography.trimToWidth(this.font, sel.hint(), cardW - 12);
+			drawCentered(ctx, summary, (int) cx, cardY + 4, CrimsonTheme.TEXT_PRIMARY);
+			drawCentered(ctx, hint, (int) cx, cardY + 14, CrimsonTheme.TEXT_SECONDARY);
 		} else {
 			GuiCompat.push(ctx);
 			GuiCompat.translate(ctx, cx, cy - 10.0F);

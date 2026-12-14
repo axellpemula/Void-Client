@@ -57,7 +57,7 @@ Semua fitur bisa dinyalakan atau dimatikan satu per satu, dan pengaturannya ters
 
 | | |
 |---|---|
-| 🖥️ **Dashboard modern** | GUI *frosted glass* dengan 21 tab, 5 tema warna, dan teks dua bahasa (Indonesia / English). |
+| 🖥️ **Dashboard modern** | GUI panel gelap berkontras tinggi bergaya *Void Field Kit*, 21 tab, 5 aksen warna, dan teks dua bahasa (Indonesia / English). |
 | 🤖 **Auto Pilot** | AI yang menambang sendiri seperti pemain asli: mencari rute, bertarung, crafting, lalu menyimpan loot. |
 | ⏳ **Time Stop & Return by Death** | Bekukan waktu dunia dengan animasi sinematik, atau putar balik dunia saat kamu mati. |
 | 📜 **System Quest** | Hologram 3D ala manhwa: Hunter Rank, quest harian, Shadow Army (`« ARISE »`), dan Rune Skill. |
