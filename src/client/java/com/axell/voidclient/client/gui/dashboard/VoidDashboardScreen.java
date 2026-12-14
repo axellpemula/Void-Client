@@ -471,16 +471,8 @@ public class VoidDashboardScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		// Native 1.21.11 Frosted Gaussian Blur (called once per frame; 100% compatible with Sodium & Iris!)
-		if (this.minecraft != null && this.minecraft.level != null) {
-			try {
-				this.renderBlurredBackground(context);
-			} catch (Exception ignored) {
-			}
-		}
-		int topTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 132);
-		int botTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_TOP, 168);
-		context.fillGradient(0, 0, this.width, this.height, topTint, botTint);
+		// Keep the world recognizable and avoid a full-screen blur pass behind a compact control surface.
+		context.fill(0, 0, this.width, this.height, 0x70000000);
 	}
 
 	@Override
@@ -535,17 +527,13 @@ public class VoidDashboardScreen extends Screen {
 
 		CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
-		// 1. Modern Frosted Header Bar + 5-Theme Live Color Swatches + Status Pills
-		CrimsonTheme.drawRoundedGradient(ctx, panelX + 1, panelY + 1, panelW - 2, headerH - 1, 7.0F,
-				CrimsonTheme.BG_HEADER_TOP, CrimsonTheme.BG_HEADER_BOT);
-		ctx.fillGradient(panelX + 2, panelY + headerH, panelX + panelW - 2, panelY + headerH + 1,
-				CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 200),
-				CrimsonTheme.withAlpha(CrimsonTheme.BORDER_SUBTLE, 140));
+		// 1. Flat title bar + user-selectable accent swatches
+		ctx.fill(panelX + 1, panelY + 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.BG_HEADER_TOP);
+		ctx.fill(panelX + 1, panelY + headerH - 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.CRIMSON);
 
 		// HD 64x64 Emblem & Spacious Title
-		CrimsonTheme.drawCircle(ctx, panelX + 20, panelY + 17, 11.5F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 38));
 		ctx.blit(RenderPipelines.GUI_TEXTURED, EMBLEM_TEX, panelX + 10, panelY + 7, 0.0F, 0.0F, 20, 20, 64, 64, 64, 64);
-		VoidTypography.drawBold(ctx, this.font, "VOID CLIENT", panelX + 35, panelY + 8, CrimsonTheme.TEXT_PRIMARY);
+		VoidTypography.drawBold(ctx, this.font, "Void Client", panelX + 35, panelY + 8, CrimsonTheme.TEXT_PRIMARY);
 		String subLine = MOD_VERSION + " · " + CrimsonTheme.getActivePalette().name();
 		VoidTypography.draw(ctx, this.font, subLine, panelX + 35, panelY + 19, CrimsonTheme.TEXT_MUTED);
 
@@ -561,9 +549,9 @@ public class VoidDashboardScreen extends Screen {
 		int swatchGroupW = CrimsonTheme.PALETTES.length * swatchStep + 6;
 		int swatchStartX = closeX - 8 - swatchGroupW;
 		int swatchCy = panelY + 17;
-		CrimsonTheme.drawRoundedRect(ctx, swatchStartX - 3, panelY + 9, swatchGroupW, 16, 8.0F,
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 210));
-		CrimsonTheme.drawRoundedOutline(ctx, swatchStartX - 3, panelY + 9, swatchGroupW, 16, 8.0F, 0.55F, CrimsonTheme.BORDER_SUBTLE);
+		CrimsonTheme.drawRoundedRect(ctx, swatchStartX - 3, panelY + 9, swatchGroupW, 16, 2.0F,
+				CrimsonTheme.BG_INPUT);
+		CrimsonTheme.drawRoundedOutline(ctx, swatchStartX - 3, panelY + 9, swatchGroupW, 16, 2.0F, 0.8F, CrimsonTheme.BORDER_SUBTLE);
 
 		for (int ti = 0; ti < CrimsonTheme.PALETTES.length; ti++) {
 			final int themeIdx = ti;
@@ -593,7 +581,7 @@ public class VoidDashboardScreen extends Screen {
 		int sideX = panelX + 1;
 		int sideY = panelY + headerH + 1;
 		int sideH = panelH - headerH - 2;
-		CrimsonTheme.drawRoundedRect(ctx, sideX + 1, sideY + 1, sidebarW - 1, sideH - 2, 6.0F, CrimsonTheme.BG_SIDEBAR);
+		CrimsonTheme.drawRoundedRect(ctx, sideX + 1, sideY + 1, sidebarW - 1, sideH - 2, 1.0F, CrimsonTheme.BG_SIDEBAR);
 		ctx.fill(sideX + sidebarW, sideY + 2, sideX + sidebarW + 1, sideY + sideH - 2, CrimsonTheme.BORDER_SUBTLE);
 
 		int rowX = sideX + 5;
@@ -603,8 +591,8 @@ public class VoidDashboardScreen extends Screen {
 		// search box (fixed, above the category list)
 		int sbY = sideY + 5;
 		boolean searchFocused = this.navSearchInput.isFocused();
-		CrimsonTheme.drawRoundedRect(ctx, rowX, sbY, rowW, 18, 5.0F, CrimsonTheme.BG_INPUT);
-		CrimsonTheme.drawRoundedOutline(ctx, rowX, sbY, rowW, 18, 5.0F, 0.55F,
+		CrimsonTheme.drawRoundedRect(ctx, rowX, sbY, rowW, 18, 2.0F, CrimsonTheme.BG_INPUT);
+		CrimsonTheme.drawRoundedOutline(ctx, rowX, sbY, rowW, 18, 2.0F, 0.8F,
 				searchFocused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.BORDER_SUBTLE);
 		VoidTypography.draw(ctx, this.font, "⌕", rowX + 5, sbY + 5, searchFocused ? CrimsonTheme.CRIMSON_BRIGHT : CrimsonTheme.TEXT_MUTED);
 		this.navSearchInput.setX(rowX + 15);
@@ -631,10 +619,8 @@ public class VoidDashboardScreen extends Screen {
 		ctx.enableScissor(sideX, listY, sideX + sidebarW, listY + listH);
 		if (!listMode) {
 			float animScreenY = listY + this.animatedActiveTabRelY - (float) this.sidebarScroll;
-			CrimsonTheme.drawRoundedGradient(ctx, rowX, animScreenY, rowW, rowH, 5.0F,
-					CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 105),
-					CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_DARK, 165));
-			CrimsonTheme.drawRoundedOutline(ctx, rowX, animScreenY, rowW, rowH, 5.0F, 0.55F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 200));
+			CrimsonTheme.drawRoundedRect(ctx, rowX, animScreenY, rowW, rowH, 2.0F, CrimsonTheme.CRIMSON_DARK);
+			CrimsonTheme.drawRoundedOutline(ctx, rowX, animScreenY, rowW, rowH, 2.0F, 0.8F, CrimsonTheme.CRIMSON_BRIGHT);
 			CrimsonTheme.drawRoundedRect(ctx, rowX + 1.8F, animScreenY + 4.5F, 1.3F, rowH - 9.0F, 0.65F, CrimsonTheme.CRIMSON_BRIGHT);
 		}
 
@@ -645,8 +631,8 @@ public class VoidDashboardScreen extends Screen {
 			boolean hovered = inRect(mouseX, mouseY, sideX, listY, sidebarW, listH) && inRect(mouseX, mouseY, rowX, catY, rowW, rowH);
 
 			if (!active && hovered) {
-				CrimsonTheme.drawRoundedRect(ctx, rowX, catY, rowW, rowH, 5.0F, CrimsonTheme.BG_CARD_HOVER);
-				CrimsonTheme.drawRoundedOutline(ctx, rowX, catY, rowW, rowH, 5.0F, 0.5F, CrimsonTheme.BORDER_HOVER);
+				CrimsonTheme.drawRoundedRect(ctx, rowX, catY, rowW, rowH, 2.0F, CrimsonTheme.BG_CARD_HOVER);
+				CrimsonTheme.drawRoundedOutline(ctx, rowX, catY, rowW, rowH, 2.0F, 0.8F, CrimsonTheme.BORDER_HOVER);
 			}
 			String label = (cat == NavCategory.FAVORITES ? "★ " : "") + cat.label;
 			VoidTypography.draw(ctx, this.font, trimToWidth(label, rowW - 20), rowX + 9, catY + 6,
@@ -664,7 +650,7 @@ public class VoidDashboardScreen extends Screen {
 		}
 		ctx.disableScissor();
 
-		// 3. Center Content Workspace (with Custom Rounded Frosted Search/Command Bar)
+		// 3. Center content workspace with a compact, clearly bordered search bar
 		int workX = panelX + sidebarW + 2;
 		int centerSpanW = panelW - sidebarW - dockW - 4;
 		int topInputPad = (this.primaryInput != null && this.primaryInput.isVisible()) ? 28 : 0;
@@ -730,8 +716,8 @@ public class VoidDashboardScreen extends Screen {
 			int tx = workX + workW - tw2 - 8;
 			int ty = panelY + panelH - 23;
 			int border = s.toastOk ? CrimsonTheme.EMERALD : CrimsonTheme.CRIMSON_BRIGHT;
-			CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw2, 17, 5.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 246));
-			CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw2, 17, 5.0F, 0.55F, CrimsonTheme.withAlpha(border, 200));
+			CrimsonTheme.drawRoundedRect(ctx, tx, ty, tw2, 17, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 248));
+			CrimsonTheme.drawRoundedOutline(ctx, tx, ty, tw2, 17, 2.0F, 0.8F, CrimsonTheme.withAlpha(border, 220));
 			CrimsonTheme.drawRoundedRect(ctx, tx + 2.0F, ty + 4.0F, 1.3F, 9.0F, 0.65F, border);
 			VoidTypography.draw(ctx, this.font, trimToWidth(s.toastText, tw2 - 14), tx + 7, ty + 5, CrimsonTheme.TEXT_PRIMARY);
 		}
@@ -774,16 +760,14 @@ public class VoidDashboardScreen extends Screen {
 		int quickBtnH = 18;
 		int statsH = 56;
 		int stageH = Math.max(76, dh - (curY - dy) - statsH - quickBtnH - 14);
-		CrimsonTheme.drawRoundedGradient(ctx, padX, curY, innerW, stageH, 6.0F,
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 215),
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_CARD, 225));
-		CrimsonTheme.drawRoundedOutline(ctx, padX, curY, innerW, stageH, 6.0F, 0.55F, CrimsonTheme.BORDER_SUBTLE);
+		CrimsonTheme.drawRoundedRect(ctx, padX, curY, innerW, stageH, 2.0F, CrimsonTheme.BG_INPUT);
+		CrimsonTheme.drawRoundedOutline(ctx, padX, curY, innerW, stageH, 2.0F, 0.8F, CrimsonTheme.BORDER_SUBTLE);
 
-		// Glowing Pedestal Aura Ring beneath player's feet
+		// Small accent baseline anchors the player model without a decorative aura.
 		float pedCx = padX + innerW * 0.5F;
 		float pedCy = curY + stageH - 14.0F;
-		CrimsonTheme.drawRoundedRect(ctx, pedCx - innerW * 0.34F, pedCy, innerW * 0.68F, 2.5F, 1.25F,
-				CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 68));
+		CrimsonTheme.drawRoundedRect(ctx, pedCx - innerW * 0.22F, pedCy, innerW * 0.44F, 1.0F, 0.0F,
+				CrimsonTheme.BORDER_HOVER);
 
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null) {
@@ -819,8 +803,8 @@ public class VoidDashboardScreen extends Screen {
 		curY += stageH + 15;
 
 		// 3. Live Health & XP Mini Vitals Card
-		CrimsonTheme.drawRoundedRect(ctx, padX, curY, innerW, 36, 5.0F, CrimsonTheme.BG_CARD);
-		CrimsonTheme.drawRoundedOutline(ctx, padX, curY, innerW, 36, 5.0F, 0.55F, CrimsonTheme.BORDER_SUBTLE);
+		CrimsonTheme.drawRoundedRect(ctx, padX, curY, innerW, 36, 2.0F, CrimsonTheme.BG_CARD);
+		CrimsonTheme.drawRoundedOutline(ctx, padX, curY, innerW, 36, 2.0F, 0.8F, CrimsonTheme.BORDER_SUBTLE);
 
 		float maxHp = Math.max(1.0F, s.maxHealth);
 		float hpRatio = Math.max(0.0F, Math.min(1.0F, s.health / maxHp));

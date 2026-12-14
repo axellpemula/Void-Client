@@ -74,15 +74,7 @@ public class VoidBackpackScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		if (this.minecraft != null && this.minecraft.level != null) {
-			try {
-				this.renderBlurredBackground(context);
-			} catch (Exception ignored) {
-			}
-		}
-		int topTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 136);
-		int botTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_TOP, 172);
-		context.fillGradient(0, 0, this.width, this.height, topTint, botTint);
+		context.fill(0, 0, this.width, this.height, 0x70000000);
 	}
 
 	@Override
@@ -130,17 +122,13 @@ public class VoidBackpackScreen extends Screen {
 			CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
 			// Header Bar
-			CrimsonTheme.drawRoundedGradient(ctx, panelX + 1, panelY + 1, panelW - 2, headerH - 1, 7.0F,
-					CrimsonTheme.BG_HEADER_TOP, CrimsonTheme.BG_HEADER_BOT);
-			ctx.fillGradient(panelX + 2, panelY + headerH, panelX + panelW - 2, panelY + headerH + 1,
-					CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 200),
-					CrimsonTheme.withAlpha(CrimsonTheme.BORDER_SUBTLE, 140));
+			ctx.fill(panelX + 1, panelY + 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.BG_HEADER_TOP);
+			ctx.fill(panelX + 1, panelY + headerH - 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.CRIMSON);
 
-			CrimsonTheme.drawCircle(ctx, panelX + 18, panelY + 15, 10.5F, 0x34A855F7);
 			ctx.blit(RenderPipelines.GUI_TEXTURED, BACKPACK_ICON, panelX + 8, panelY + 5,
 					0.0F, 0.0F, 20, 20, 64, 64, 64, 64);
 
-			String title = "VOID BACKPACK";
+			String title = "Void Backpack";
 			String sub = s.backpackUsed + " / " + VoidBackpackFeature.TOTAL_SLOTS
 					+ (langIndonesian ? " · 5 Hal" : " · 5 Pages");
 			VoidTypography.draw(ctx, this.font, title, panelX + 33, panelY + 6, CrimsonTheme.TEXT_PRIMARY);
@@ -235,7 +223,7 @@ public class VoidBackpackScreen extends Screen {
 			int w = (c == CAT_EN.length - 1) ? (lx + lw - cx) : cW;
 			boolean active = (s.backpackCategoryFilter == c);
 			boolean hov = inRect(mx, my, cx, curY, w, 12);
-			int bg = active ? 0xCC7E22CE : (hov ? CrimsonTheme.BG_CARD_HOVER : CrimsonTheme.withAlpha(CrimsonTheme.BG_INPUT, 180));
+			int bg = active ? CrimsonTheme.CRIMSON_DARK : (hov ? CrimsonTheme.BG_CARD_HOVER : CrimsonTheme.BG_INPUT);
 			CrimsonTheme.drawRoundedRect(ctx, cx, curY, w, 12, 3.0F, bg);
 			String cLbl = langIndonesian ? CAT_ID[c] : CAT_EN[c];
 			GuiCompat.push(ctx);
@@ -243,7 +231,7 @@ public class VoidBackpackScreen extends Screen {
 			float tw = VoidTypography.width(this.font, cLbl) * sc;
 			GuiCompat.translate(ctx, cx + (w - tw) * 0.5F, curY + 2.8F);
 			GuiCompat.scale(ctx, sc, sc);
-			VoidTypography.draw(ctx, this.font, cLbl, 0, 0, active ? 0xFFFFFFFF : CrimsonTheme.TEXT_SECONDARY);
+			VoidTypography.draw(ctx, this.font, cLbl, 0, 0, active ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
 			GuiCompat.pop(ctx);
 			addLeftClick(cx, curY, w, 12, () -> s.backpackCategoryFilter = catVal);
 		}
@@ -346,9 +334,9 @@ public class VoidBackpackScreen extends Screen {
 		// Row 2: [Match] [Deposit Bag]
 		String depMatch = langIndonesian ? "⬆ Cocok" : "⬆ Match";
 		String depAll = langIndonesian ? "⬆ Simpan Tas" : "⬆ Deposit Bag";
-		CrimsonTheme.drawButton(ctx, this.font, rx, curY, half, 16, depMatch, 0xFF6D28D9,
+		CrimsonTheme.drawButton(ctx, this.font, rx, curY, half, 16, depMatch, CrimsonTheme.CRIMSON_DARK,
 				inRect(mx, my, rx, curY, half, 16));
-		CrimsonTheme.drawButton(ctx, this.font, rx + half + 4, curY, rw - half - 4, 16, depAll, 0xFF4338CA,
+		CrimsonTheme.drawButton(ctx, this.font, rx + half + 4, curY, rw - half - 4, 16, depAll, CrimsonTheme.CRIMSON_DARK,
 				inRect(mx, my, rx + half + 4, curY, rw - half - 4, 16));
 		addLeftClick(rx, curY, half, 16, () -> {
 			JsonObject o = new JsonObject();
@@ -365,10 +353,10 @@ public class VoidBackpackScreen extends Screen {
 		// Row 3: [Quick-Stack] [Overflow: ON]
 		int qsW = Math.round(rw * 0.54F);
 		int ovW = rw - qsW - 4;
-		String qsLbl = "📦 Quick-Stack";
+		String qsLbl = "Quick-stack";
 		String ovLbl = "Overflow: " + (s.backpackAutoOverflow ? "ON" : "OFF");
 
-		CrimsonTheme.drawButton(ctx, this.font, rx, curY, qsW, 16, qsLbl, 0xFF0F766E,
+		CrimsonTheme.drawButton(ctx, this.font, rx, curY, qsW, 16, qsLbl, CrimsonTheme.CRIMSON_DARK,
 				inRect(mx, my, rx, curY, qsW, 16));
 		CrimsonTheme.drawSubtleButton(ctx, this.font, rx + qsW + 4, curY, ovW, 16, ovLbl, s.backpackAutoOverflow,
 				inRect(mx, my, rx + qsW + 4, curY, ovW, 16));
@@ -394,7 +382,7 @@ public class VoidBackpackScreen extends Screen {
 		curY += 18;
 
 		// Section Title: Player Inventory
-		String bagHeader = langIndonesian ? "TAS PEMAIN" : "PLAYER BAG";
+		String bagHeader = langIndonesian ? "Tas pemain" : "Player inventory";
 		GuiCompat.push(ctx);
 		GuiCompat.translate(ctx, rx + 2, curY);
 		GuiCompat.scale(ctx, 0.74F, 0.74F);

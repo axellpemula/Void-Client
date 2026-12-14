@@ -12,6 +12,7 @@
 
 package com.axell.voidclient.client.meteor.systems.hud.screens;
 
+import com.axell.voidclient.client.ClientStateSnapshot;
 import com.axell.voidclient.client.gui.CrimsonTheme;
 import com.axell.voidclient.client.gui.dashboard.VoidDashboardScreen;
 import com.axell.voidclient.client.meteor.renderer.Renderer2D;
@@ -39,14 +40,14 @@ import static com.axell.voidclient.client.meteor.VoidCore.mc;
 public class HudEditorScreen extends Screen implements Snapper.Container {
     private static final Color SPLIT_LINES_COLOR = new Color(255, 255, 255, 75);
 
-    private static final Color INACTIVE_BG_COLOR = new Color(200, 25, 25, 50);
-    private static final Color INACTIVE_OL_COLOR = new Color(200, 25, 25, 200);
+    private Color INACTIVE_BG_COLOR;
+    private Color INACTIVE_OL_COLOR;
 
-    private static final Color HOVER_BG_COLOR = new Color(200, 200, 200, 50);
-    private static final Color HOVER_OL_COLOR = new Color(200, 200, 200, 200);
+    private static final Color HOVER_BG_COLOR = new Color(244, 242, 236, 28);
+    private static final Color HOVER_OL_COLOR = new Color(244, 242, 236, 235);
 
-    private static final Color SELECTION_BG_COLOR = new Color(225, 225, 225, 25);
-    private static final Color SELECTION_OL_COLOR = new Color(225, 225, 225, 100);
+    private Color SELECTION_BG_COLOR;
+    private Color SELECTION_OL_COLOR;
 
     private static final int MENU_W = 130, MENU_ROW = 12;
 
@@ -77,6 +78,20 @@ public class HudEditorScreen extends Screen implements Snapper.Container {
         this.parent = parent;
         hud = Hud.get();
         snapper = new Snapper(this);
+    }
+
+    @Override
+    protected void init() {
+        CrimsonTheme.applyTheme(ClientStateSnapshot.INSTANCE.uiTheme);
+        int accent = CrimsonTheme.CRIMSON_BRIGHT;
+        this.INACTIVE_BG_COLOR = colorWithAlpha(accent, 38);
+        this.INACTIVE_OL_COLOR = colorWithAlpha(accent, 220);
+        this.SELECTION_BG_COLOR = colorWithAlpha(accent, 34);
+        this.SELECTION_OL_COLOR = colorWithAlpha(accent, 175);
+    }
+
+    private static Color colorWithAlpha(int argb, int alpha) {
+        return new Color((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, alpha);
     }
 
     @Override
@@ -305,13 +320,13 @@ public class HudEditorScreen extends Screen implements Snapper.Container {
         int top = menuTop(rows.size());
         int h = rows.size() * MENU_ROW + 6;
 
-        CrimsonTheme.drawRoundedRect(graphics, menuX, top, MENU_W, h, 4.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 235));
-        CrimsonTheme.drawRoundedOutline(graphics, menuX, top, MENU_W, h, 4.0F, 0.6F, CrimsonTheme.CRIMSON_BRIGHT);
+        CrimsonTheme.drawRoundedRect(graphics, menuX, top, MENU_W, h, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 248));
+        CrimsonTheme.drawRoundedOutline(graphics, menuX, top, MENU_W, h, 2.0F, 0.8F, CrimsonTheme.BORDER_OUTER);
 
         for (int i = 0; i < rows.size(); i++) {
             int ry = top + 3 + i * MENU_ROW;
             boolean hov = mx >= menuX && mx <= menuX + MENU_W && my >= ry && my < ry + MENU_ROW;
-            if (hov) CrimsonTheme.drawRoundedRect(graphics, menuX + 2, ry, MENU_W - 4, MENU_ROW, 3.0F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 120));
+            if (hov) CrimsonTheme.drawRoundedRect(graphics, menuX + 2, ry, MENU_W - 4, MENU_ROW, 1.0F, CrimsonTheme.CRIMSON_DARK);
             int color = (menuInfo != null && i == 0) ? CrimsonTheme.CRIMSON_BRIGHT : (hov ? CrimsonTheme.TEXT_PRIMARY : CrimsonTheme.TEXT_SECONDARY);
             graphics.drawString(font, font.plainSubstrByWidth(rows.get(i), MENU_W - 10), menuX + 5, ry + 2, color);
         }
@@ -379,14 +394,22 @@ public class HudEditorScreen extends Screen implements Snapper.Container {
         String hint = hud.isEmpty()
             ? "Right-click to add an element  ·  Esc to close"
             : "Drag to move  ·  Click toggles  ·  Right-click: settings / add  ·  Del removes  ·  Ctrl+A selects all";
-        int hw = font.width(hint) + 12;
-        int hx = (width - hw) / 2;
-        CrimsonTheme.drawRoundedRect(graphics, hx, 4, hw, 14, 4.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 200));
-        CrimsonTheme.drawRoundedOutline(graphics, hx, 4, hw, 14, 4.0F, 0.5F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON_BRIGHT, 160));
-        graphics.drawString(font, hint, hx + 6, 7, CrimsonTheme.TEXT_SECONDARY);
+        String title = "HUD editor";
+        int hw = Math.min(width - 16, font.width(title) + font.width(hint) + 30);
+        int hx = 8;
+        CrimsonTheme.drawRoundedRect(graphics, hx, 5, hw, 16, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 246));
+        CrimsonTheme.drawRoundedOutline(graphics, hx, 5, hw, 16, 2.0F, 0.8F, CrimsonTheme.BORDER_OUTER);
+        graphics.fill(hx + 1, 6, hx + 3, 20, CrimsonTheme.CRIMSON_BRIGHT);
+        graphics.drawString(font, title, hx + 7, 9, CrimsonTheme.TEXT_PRIMARY);
+        int hintX = hx + font.width(title) + 15;
+        graphics.drawString(font, font.plainSubstrByWidth(hint, Math.max(0, hw - (hintX - hx) - 6)), hintX, 9, CrimsonTheme.TEXT_SECONDARY);
         if (!hud.active) {
-            String off = "HUD is off: it only shows in this editor (turn it on in the dashboard HUD page)";
-            graphics.drawString(font, off, (width - font.width(off)) / 2, 21, CrimsonTheme.GOLD);
+            String off = "HUD is off in-game; edit preview only";
+            int offW = font.width(off) + 12;
+            int ox = Math.max(8, (width - offW) / 2);
+            CrimsonTheme.drawRoundedRect(graphics, ox, 25, offW, 15, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 242));
+            CrimsonTheme.drawRoundedOutline(graphics, ox, 25, offW, 15, 2.0F, 0.7F, CrimsonTheme.GOLD);
+            graphics.drawString(font, off, ox + 6, 29, CrimsonTheme.GOLD);
         }
 
         if (menuOpen) renderMenu(graphics, mouseX, mouseY);

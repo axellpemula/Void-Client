@@ -106,15 +106,7 @@ public class BuilderWandScreen extends Screen {
 		if (ClientStateSnapshot.INSTANCE.builderInspectMode) {
 			return;
 		}
-		if (this.minecraft != null && this.minecraft.level != null) {
-			try {
-				this.renderBlurredBackground(context);
-			} catch (Exception ignored) {
-			}
-		}
-		int topTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 132);
-		int botTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_TOP, 168);
-		context.fillGradient(0, 0, this.width, this.height, topTint, botTint);
+		context.fill(0, 0, this.width, this.height, 0x70000000);
 	}
 
 	@Override
@@ -213,17 +205,13 @@ public class BuilderWandScreen extends Screen {
 		CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
 		// Header Bar
-		CrimsonTheme.drawRoundedGradient(ctx, panelX + 1, panelY + 1, panelW - 2, headerH - 1, 7.0F,
-				CrimsonTheme.BG_HEADER_TOP, CrimsonTheme.BG_HEADER_BOT);
-		ctx.fillGradient(panelX + 2, panelY + headerH, panelX + panelW - 2, panelY + headerH + 1,
-				CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 200),
-				CrimsonTheme.withAlpha(CrimsonTheme.BORDER_SUBTLE, 140));
+		ctx.fill(panelX + 1, panelY + 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.BG_HEADER_TOP);
+		ctx.fill(panelX + 1, panelY + headerH - 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.CRIMSON);
 
-		CrimsonTheme.drawCircle(ctx, panelX + 19, panelY + 16, 11.0F, 0x3023D17B);
 		ctx.blit(RenderPipelines.GUI_TEXTURED, BUILDER_ICON, panelX + 9, panelY + 6,
 				0.0F, 0.0F, 20, 20, 64, 64, 64, 64);
 
-		String title = "HOUSE BUILDER";
+		String title = "Build Studio";
 		String sub = HouseBuilderCatalog.size() + (langIndonesian ? " Struktur" : " Structures");
 		VoidTypography.draw(ctx, this.font, title, panelX + 34, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
 		VoidTypography.draw(ctx, this.font, sub, panelX + 34, panelY + 18, CrimsonTheme.TEXT_MUTED);
@@ -254,7 +242,7 @@ public class BuilderWandScreen extends Screen {
 		int inspectW = VoidTypography.width(this.font, inspectLbl) + 14;
 		int inspectX = langX - 5 - inspectW;
 		CrimsonTheme.drawButton(ctx, this.font, inspectX, closeY, inspectW, 18, inspectLbl,
-				0xFF1F7EA8, inRect(mx, my, inspectX, closeY, inspectW, 18));
+				CrimsonTheme.CRIMSON_DARK, inRect(mx, my, inspectX, closeY, inspectW, 18));
 		clickZones.add(new ClickZone(inspectX, closeY, inspectW, 18, () -> {
 			if (!s.builderPreviewActive && !s.builderBuildingActive) {
 				sendAction("builder_snap_here", new JsonObject());
@@ -264,7 +252,7 @@ public class BuilderWandScreen extends Screen {
 		}));
 
 		// Blueprint Scanner Shortcut Button
-		String scanLbl = "📐 Scanner";
+		String scanLbl = "Blueprints";
 		int scanW = VoidTypography.width(this.font, scanLbl) + 12;
 		int scanX = inspectX - 5 - scanW;
 		if (scanX > panelX + 160) {
@@ -352,8 +340,8 @@ public class BuilderWandScreen extends Screen {
 			String custDesc = langIndonesian ? "Blueprint Kustom" : "Custom Blueprints";
 			VoidTypography.draw(ctx, this.font, trimToWidth(custDesc, barW - 10), cx + 6, subY + 3, 0xFF8CD8FF);
 
-			String openSc = s.builderHasScanner ? "📐 Scanner" : "📐 +Scanner";
-			CrimsonTheme.drawButton(ctx, this.font, cx + barW + 4, subY, btnW, 14, openSc, 0xFF0E7490,
+			String openSc = s.builderHasScanner ? "Blueprints" : "+ Blueprints";
+			CrimsonTheme.drawButton(ctx, this.font, cx + barW + 4, subY, btnW, 14, openSc, CrimsonTheme.CRIMSON_DARK,
 					inRect(mx, my, cx + barW + 4, subY, btnW, 14));
 			clickZones.add(new ClickZone(cx + barW + 4, subY, btnW, 14, () -> {
 				if (!s.builderHasScanner) {
@@ -490,8 +478,8 @@ public class BuilderWandScreen extends Screen {
 		this.turntableBoxW = rw;
 		this.turntableBoxH = viewH;
 
-		CrimsonTheme.drawRoundedGradient(ctx, rx, curY, rw, viewH, 5.5F, 0xEE081018, 0xEE0E1A26);
-		CrimsonTheme.drawRoundedOutline(ctx, rx, curY, rw, viewH, 5.5F, 0.6F, 0x7738E8B0);
+		CrimsonTheme.drawRoundedGradient(ctx, rx, curY, rw, viewH, 5.5F, CrimsonTheme.BG_INPUT, CrimsonTheme.BG_CARD);
+		CrimsonTheme.drawRoundedOutline(ctx, rx, curY, rw, viewH, 5.5F, 0.6F, CrimsonTheme.BORDER_SUBTLE);
 
 		int rot = s.builderPreviewActive ? s.builderPreviewRot : s.builderRotation;
 		renderIsometricMiniature(ctx, entry, rot, rx, curY, rw, viewH);
@@ -515,8 +503,8 @@ public class BuilderWandScreen extends Screen {
 		int rotX = rx + rw - rotW - 4;
 		int rotY = curY + 4;
 		boolean rotHov = inRect(mx, my, rotX, rotY, rotW, 15);
-		CrimsonTheme.drawRoundedRect(ctx, rotX, rotY, rotW, 15, 4.0F, rotHov ? 0xDD1E3A52 : 0xAA0C1B28);
-		CrimsonTheme.drawRoundedOutline(ctx, rotX, rotY, rotW, 15, 4.0F, 0.5F, 0xAA58A6FF);
+		CrimsonTheme.drawRoundedRect(ctx, rotX, rotY, rotW, 15, 4.0F, rotHov ? CrimsonTheme.BG_CARD_HOVER : CrimsonTheme.BG_INPUT);
+		CrimsonTheme.drawRoundedOutline(ctx, rotX, rotY, rotW, 15, 4.0F, 0.5F, CrimsonTheme.BORDER_HOVER);
 		VoidTypography.drawMono(ctx, this.font, rotChip, rotX + 5, rotY + 4, 0xFFE6F4FF);
 		clickZones.add(new ClickZone(rotX, rotY, rotW, 15, () -> {
 			JsonObject o = new JsonObject();
@@ -695,11 +683,11 @@ public class BuilderWandScreen extends Screen {
 
 		// 6. Bottom Sticky Action Buttons (2 clean rows)
 		int thirdW = (rw - 6) / 3;
-		String snapLbl = langIndonesian ? "📍 Pasang" : "📍 Snap";
+		String snapLbl = langIndonesian ? "Pasang" : "Snap";
 		String undoLbl = "↩ Undo" + (s.builderUndoCount > 0 ? " (" + s.builderUndoCount + ")" : "");
 		String wandLbl = s.builderHasWand
-				? (langIndonesian ? "🧹 Hapus" : "🧹 Clear")
-				: "🪄 +Wand";
+				? (langIndonesian ? "Hapus" : "Clear")
+				: "+ Wand";
 
 		CrimsonTheme.drawSubtleButton(ctx, this.font, rx, actionTop, thirdW, 18, snapLbl,
 				s.builderPreviewActive, inRect(mx, my, rx, actionTop, thirdW, 18));
@@ -738,18 +726,18 @@ public class BuilderWandScreen extends Screen {
 			clickZones.add(new ClickZone(rx, ctaY, rw, 21,
 					() -> sendAction("builder_cancel_build", new JsonObject())));
 		} else if (!s.builderPreviewActive) {
-			String prevCta = langIndonesian ? "📍 PRATINJAU 3D" : "📍 PREVIEW 3D";
+			String prevCta = langIndonesian ? "PRATINJAU 3D" : "PREVIEW 3D";
 			CrimsonTheme.drawButton(ctx, this.font, rx, ctaY, rw, 21, prevCta,
-					0xFF1F7EA8, inRect(mx, my, rx, ctaY, rw, 21));
+					CrimsonTheme.CRIMSON_DARK, inRect(mx, my, rx, ctaY, rw, 21));
 			clickZones.add(new ClickZone(rx, ctaY, rw, 21, () -> {
 				sendAction("builder_snap_here", new JsonObject());
 				s.builderInspectMode = true;
 				updateSearchVisibility();
 			}));
 		} else {
-			String buildCta = langIndonesian ? "⚒ BANGUN" : "⚒ BUILD";
+			String buildCta = langIndonesian ? "BANGUN" : "BUILD";
 			CrimsonTheme.drawButton(ctx, this.font, rx, ctaY, rw, 21, buildCta,
-					0xFF19A96B, inRect(mx, my, rx, ctaY, rw, 21));
+					CrimsonTheme.CRIMSON_DARK, inRect(mx, my, rx, ctaY, rw, 21));
 			clickZones.add(new ClickZone(rx, ctaY, rw, 21, () -> {
 				sendAction("builder_confirm_build", new JsonObject());
 				this.onClose();
@@ -765,8 +753,9 @@ public class BuilderWandScreen extends Screen {
 		int barX = (this.width - barW) / 2;
 		int barY = this.height - barH - 8;
 
-		CrimsonTheme.drawRoundedGradient(ctx, barX, barY, barW, barH, 7.0F, 0xE608111B, 0xEE0D1926);
-		CrimsonTheme.drawRoundedOutline(ctx, barX, barY, barW, barH, 7.0F, 0.7F, 0xBB38E8B0);
+		CrimsonTheme.drawRoundedRect(ctx, barX, barY, barW, barH, 2.0F, CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 248));
+		CrimsonTheme.drawRoundedOutline(ctx, barX, barY, barW, barH, 2.0F, 0.8F, CrimsonTheme.BORDER_OUTER);
+		ctx.fill(barX + 2, barY + 1, barX + barW - 2, barY + 2, CrimsonTheme.CRIMSON);
 
 		StructureEntry entry = HouseBuilderCatalog.getById(s.builderStructureId);
 		String dispName = entry != null ? entry.displayName(langIndonesian) : s.builderStructureId;
@@ -778,7 +767,7 @@ public class BuilderWandScreen extends Screen {
 		String anchorText = s.builderPreviewActive
 				? ("(" + s.builderPreviewX + ", " + s.builderPreviewY + ", " + s.builderPreviewZ + ") · " + rot + "°")
 				: (langIndonesian ? "Belum dipasang" : "No anchor yet");
-		String infoLine = "✦ " + dispName + " · " + rx + "x" + ry + "x" + rz + " · " + anchorText;
+		String infoLine = dispName + " · " + rx + "×" + ry + "×" + rz + " · " + anchorText;
 		VoidTypography.draw(ctx, this.font, trimToWidth(infoLine, barW - 185), barX + 10, barY + 7, 0xFFF2FAFF);
 
 		// Top-right controls on Inspect Bar: Mode Toggle + Studio + Close
@@ -798,7 +787,7 @@ public class BuilderWandScreen extends Screen {
 			updateSearchVisibility();
 		}));
 
-		String srcLbl = s.builderConsumeInventory ? "🎒 Bag" : "✦ Free";
+		String srcLbl = s.builderConsumeInventory ? "Inventory" : "Free";
 		int srcW = VoidTypography.width(this.font, srcLbl) + 12;
 		int srcX = studioX - 4 - srcW;
 		CrimsonTheme.drawSubtleButton(ctx, this.font, srcX, topBtnY, srcW, 16, srcLbl,
@@ -810,7 +799,7 @@ public class BuilderWandScreen extends Screen {
 		int rowY = barY + 27;
 		int xCur = barX + 8;
 
-		xCur = addInspectBtn(ctx, xCur, rowY, langIndonesian ? "📍 Pasang" : "📍 Snap", mx, my,
+		xCur = addInspectBtn(ctx, xCur, rowY, langIndonesian ? "Pasang" : "Snap", mx, my,
 				() -> sendAction("builder_snap_here", new JsonObject()));
 		xCur = addInspectBtn(ctx, xCur, rowY, "↻ 90°", mx, my, () -> {
 			JsonObject o = new JsonObject();
@@ -828,21 +817,21 @@ public class BuilderWandScreen extends Screen {
 			xCur = addInspectBtn(ctx, xCur, rowY, "↩ Undo", mx, my,
 					() -> sendAction("builder_undo", new JsonObject()));
 		} else {
-			xCur = addInspectBtn(ctx, xCur, rowY, "🧹", mx, my,
+			xCur = addInspectBtn(ctx, xCur, rowY, "Clear", mx, my,
 					() -> sendAction("builder_clear_preview", new JsonObject()));
 		}
 
 		int remW = Math.max(68, (barX + barW - 8) - xCur);
 		if (s.builderBuildingActive) {
-			String stop = langIndonesian ? "⏹ Hentikan" : "⏹ Cancel Build";
+			String stop = langIndonesian ? "Hentikan" : "Cancel build";
 			CrimsonTheme.drawButton(ctx, this.font, xCur, rowY, remW, 20, stop,
 					0xFFD92D4B, inRect(mx, my, xCur, rowY, remW, 20));
 			clickZones.add(new ClickZone(xCur, rowY, remW, 20,
 					() -> sendAction("builder_cancel_build", new JsonObject())));
 		} else {
-			String build = langIndonesian ? "⚒ BANGUN!" : "⚒ BUILD NOW";
+			String build = langIndonesian ? "BANGUN" : "BUILD NOW";
 			CrimsonTheme.drawButton(ctx, this.font, xCur, rowY, remW, 20, build,
-					0xFF19A96B, inRect(mx, my, xCur, rowY, remW, 20));
+					CrimsonTheme.CRIMSON_DARK, inRect(mx, my, xCur, rowY, remW, 20));
 			clickZones.add(new ClickZone(xCur, rowY, remW, 20, () -> {
 				if (!s.builderPreviewActive) {
 					sendAction("builder_snap_here", new JsonObject());

@@ -29,51 +29,37 @@ public final class CrimsonTheme {
 	}
 
 	public static final ThemePalette[] PALETTES = {
-			// 0: Crimson Obsidian (Default Void Signature)
-			new ThemePalette(
-					"Crimson Obsidian", 0xFFFF385C,
-					0xDF0E090D, 0xF2240C14, 0xEB13080D, 0xE6110A0E,
-					0xCC1B1117, 0xE6281720, 0xF00D070B,
-					0xFFE02444, 0xFFFF4264, 0xFF7D1126,
-					0xFFD92648, 0xFF361F29, 0xFF782C42,
-					0xFFFFF7F9, 0xFFCDB5BE, 0xFF8C727C
-			),
-			// 1: Witch's Amethyst (Return by Death Violet)
-			new ThemePalette(
-					"Witch's Amethyst", 0xFFB85CFF,
-					0xDF0B0814, 0xF21C0E30, 0xEB10091D, 0xE60E0919,
-					0xCC171126, 0xE6221838, 0xF00A0712,
-					0xFF9B42F5, 0xFFC26BFF, 0xFF531D8C,
-					0xFFA84DFF, 0xFF2E2145, 0xFF693B9E,
-					0xFFF9F5FF, 0xFFC4B5DB, 0xFF83739E
-			),
-			// 2: Cyber Emerald (Neon Jade Slate)
-			new ThemePalette(
-					"Cyber Emerald", 0xFF1FE088,
-					0xDF08110E, 0xF20B241B, 0xEB071410, 0xE6091411,
-					0xCC10201B, 0xE6162E26, 0xF0060D0B,
-					0xFF17B86E, 0xFF28E88F, 0xFF0C663D,
-					0xFF1FD480, 0xFF1C382E, 0xFF287556,
-					0xFFF2FFF9, 0xFFB0CFC2, 0xFF6E9183
-			),
-			// 3: Solar Gold (Imperial Amber Onyx)
-			new ThemePalette(
-					"Solar Gold", 0xFFFFB42B,
-					0xDF120E08, 0xF2291C0B, 0xEB171007, 0xE6140F08,
-					0xCC21190E, 0xE6302414, 0xF00D0A05,
-					0xFFE59419, 0xFFFFB838, 0xFF804E08,
-					0xFFF5A322, 0xFF3D2E1B, 0xFF825D26,
-					0xFFFFFCF2, 0xFFD4C5A9, 0xFF948368
-			),
-			// 4: Arctic Sapphire (Clean Frosted Cyan)
-			new ThemePalette(
-					"Arctic Sapphire", 0xFF2EC4FF,
-					0xDF080E17, 0xF20C1E33, 0xEB081220, 0xE609121E,
-					0xCC101D2E, 0xE6172A42, 0xF0060B12,
-					0xFF1BA3E5, 0xFF38C8FF, 0xFF0D5680,
-					0xFF29B6F6, 0xFF1D334A, 0xFF2E6794,
-					0xFFF4FAFF, 0xFFB2C9DE, 0xFF7089A1
-			)
+			// Keep surface, type, and border tokens fixed; let the user's accent choice vary.
+			new ThemePalette("Ember", 0xFFE16A77,
+					0xF20D1014, 0xFF20262D, 0xFF191E24, 0xF214191E,
+					0xFF1B2026, 0xFF272E35, 0xFF11161B,
+					0xFFB83A4B, 0xFFE16A77, 0xFF702633,
+					0xFF49515A, 0xFF303840, 0xFF8A4350,
+					0xFFF4F2EC, 0xFFCBD0D3, 0xFF9AA2AA),
+			new ThemePalette("Amethyst", 0xFFC28AE8,
+					0xF20D1014, 0xFF20262D, 0xFF191E24, 0xF214191E,
+					0xFF1B2026, 0xFF272E35, 0xFF11161B,
+					0xFF8052A3, 0xFFC28AE8, 0xFF4A315F,
+					0xFF49515A, 0xFF303840, 0xFF72518C,
+					0xFFF4F2EC, 0xFFCBD0D3, 0xFF9AA2AA),
+			new ThemePalette("Jade", 0xFF6BC59A,
+					0xF20D1014, 0xFF20262D, 0xFF191E24, 0xF214191E,
+					0xFF1B2026, 0xFF272E35, 0xFF11161B,
+					0xFF287650, 0xFF6BC59A, 0xFF204A38,
+					0xFF49515A, 0xFF303840, 0xFF397A5B,
+					0xFFF4F2EC, 0xFFCBD0D3, 0xFF9AA2AA),
+			new ThemePalette("Amber", 0xFFE5B35C,
+					0xF20D1014, 0xFF20262D, 0xFF191E24, 0xF214191E,
+					0xFF1B2026, 0xFF272E35, 0xFF11161B,
+					0xFF8A6124, 0xFFE5B35C, 0xFF5C431E,
+					0xFF49515A, 0xFF303840, 0xFF8A6A32,
+					0xFFF4F2EC, 0xFFCBD0D3, 0xFF9AA2AA),
+			new ThemePalette("Glacier", 0xFF72BBD2,
+					0xF20D1014, 0xFF20262D, 0xFF191E24, 0xF214191E,
+					0xFF1B2026, 0xFF272E35, 0xFF11161B,
+					0xFF316E82, 0xFF72BBD2, 0xFF244957,
+					0xFF49515A, 0xFF303840, 0xFF39778B,
+					0xFFF4F2EC, 0xFFCBD0D3, 0xFF9AA2AA)
 	};
 
 	private static int activeThemeIndex = 0;
@@ -141,47 +127,29 @@ public final class CrimsonTheme {
 		TEXT_MUTED = p.textMuted();
 	}
 
-	// ==================== MODERN FROSTED GLASS & ROUNDED VECTOR WIDGETS ====================
+	// ==================== VOID FIELD KIT TOKENS & VECTOR WIDGETS ====================
 
 	public static void drawPanel(GuiGraphics ctx, int x, int y, int w, int h) {
-		float r = 8.0F;
-		// Multi-layer soft ambient drop shadow
-		drawRoundedRect(ctx, x - 5, y - 4, w + 10, h + 10, r + 4.0F, 0x30000000);
-		drawRoundedRect(ctx, x - 2, y - 2, w + 4, h + 5, r + 2.0F, 0x58000000);
-
-		// Frosted obsidian glass body with a restrained navy cast; palette colors still own the accent.
-		drawRoundedRect(ctx, x, y, w, h, r, BG_WINDOW);
-		drawRoundedRect(ctx, x, y, w, h, r, 0x160D1B2B);
-		// Ultra-fine rounded border + subtle top specular glass rim
-		drawRoundedOutline(ctx, x, y, w, h, r, 0.6F, withAlpha(BORDER_OUTER, 160));
-		drawRoundedRect(ctx, x + 8, y + 0.8F, w - 16, 0.6F, 0.3F, withAlpha(0xFFFFFFFF, 34));
+		// Solid, crisp frame: the world remains visible around it without glass blur or glow.
+		drawRoundedRect(ctx, x, y, w, h, 2.0F, BG_WINDOW);
+		drawRoundedOutline(ctx, x, y, w, h, 2.0F, 1.0F, BORDER_OUTER);
 	}
 
 	public static void drawCard(GuiGraphics ctx, int x, int y, int w, int h, boolean hovered, int accentBarColor) {
-		float r = 5.0F;
-		if (hovered) {
-			drawRoundedRect(ctx, x - 0.8F, y - 0.8F, w + 1.6F, h + 1.6F, r + 0.8F, withAlpha(CRIMSON_BRIGHT, 24));
-		}
-		drawRoundedGradient(ctx, x, y, w, h, r,
-				hovered ? brighten(BG_CARD_HOVER, 8) : brighten(BG_CARD, 4),
-				hovered ? BG_CARD_HOVER : BG_CARD);
-		drawRoundedRect(ctx, x, y, w, h, r, 0x100D1B2B);
-		drawRoundedOutline(ctx, x, y, w, h, r, 0.55F, hovered ? BORDER_HOVER : BORDER_SUBTLE);
-		drawRoundedRect(ctx, x + 5, y + 1.2F, w - 10, 0.5F, 0.25F,
-				withAlpha(0xFFFFFFFF, hovered ? 28 : 12));
-
+		float r = 2.0F;
+		drawRoundedRect(ctx, x, y, w, h, r, hovered ? BG_CARD_HOVER : BG_CARD);
+		drawRoundedOutline(ctx, x, y, w, h, r, 1.0F, hovered ? BORDER_HOVER : BORDER_SUBTLE);
 		if (accentBarColor != 0) {
-			float barH = Math.max(6.0F, h - 7.0F);
-			drawRoundedRect(ctx, x + 1.8F, y + (h - barH) * 0.5F, 1.2F, barH, 0.6F, withAlpha(accentBarColor, 225));
+			drawRoundedRect(ctx, x + 1, y + 4, 2.0F, Math.max(4, h - 8), 0.0F, accentBarColor);
 		}
 	}
 
 	public static void drawSectionHeader(GuiGraphics ctx, Font font, int x, int y, int w, String title) {
-		drawRoundedRect(ctx, x, y + 3.5F, 1.6F, 9.5F, 0.8F, CRIMSON_BRIGHT);
-		VoidTypography.drawBold(ctx, font, title, x + 6, y + 4, CRIMSON_BRIGHT);
+		drawRoundedRect(ctx, x, y + 3, 2.0F, 9.0F, 0.0F, CRIMSON_BRIGHT);
+		VoidTypography.drawBold(ctx, font, title, x + 7, y + 4, TEXT_PRIMARY);
 		int textW = VoidTypography.boldWidth(font, title);
-		if (x + textW + 13 < x + w) {
-			ctx.fillGradient(x + textW + 11, y + 8, x + w, y + 9, withAlpha(CRIMSON_BRIGHT, 68), withAlpha(BORDER_SUBTLE, 20));
+		if (x + textW + 14 < x + w) {
+			ctx.fill(x + textW + 12, y + 8, x + w, y + 9, BORDER_SUBTLE);
 		}
 	}
 
@@ -233,17 +201,13 @@ public final class CrimsonTheme {
 
 	public static void drawButton(GuiGraphics ctx, Font font, int x, int y, int w, int h,
 			 net.minecraft.network.chat.Component label, int accentColor, boolean hovered) {
-		float r = 4.5F;
-		int top = hovered ? brighten(accentColor, 28) : brighten(accentColor, 8);
-		int bot = hovered ? darken(accentColor, 18) : darken(accentColor, 34);
-		if (hovered) {
-			drawRoundedRect(ctx, x - 0.8F, y - 0.8F, w + 1.6F, h + 1.6F, r + 0.8F, withAlpha(accentColor, 48));
-		}
-		drawRoundedGradient(ctx, x, y, w, h, r, top, bot);
-		drawRoundedOutline(ctx, x, y, w, h, r, 0.6F, withAlpha(hovered ? brighten(accentColor, 52) : brighten(accentColor, 20), 195));
+		float r = 2.0F;
+		int fill = hovered ? brighten(accentColor, 12) : accentColor;
+		drawRoundedRect(ctx, x, y, w, h, r, fill);
+		drawRoundedOutline(ctx, x, y, w, h, r, 1.0F, hovered ? TEXT_PRIMARY : darken(fill, 22));
 		int tx = x + (w - VoidTypography.width(font, label)) / 2;
 		int ty = y + (h - 8) / 2;
-		VoidTypography.draw(ctx, font, label, tx, ty, TEXT_PRIMARY);
+		VoidTypography.draw(ctx, font, label, tx, ty, contrastText(fill));
 	}
 
 	public static void drawSubtleButton(GuiGraphics ctx, Font font, int x, int y, int w, int h, String label, boolean active, boolean hovered) {
@@ -252,15 +216,14 @@ public final class CrimsonTheme {
 
 	public static void drawSubtleButton(GuiGraphics ctx, Font font, int x, int y, int w, int h,
 			 net.minecraft.network.chat.Component label, boolean active, boolean hovered) {
-		float r = 4.5F;
-		int top = active ? brighten(CRIMSON_DARK, 18) : (hovered ? brighten(BG_CARD_HOVER, 10) : BG_CARD);
-		int bot = active ? CRIMSON_DARK : (hovered ? BG_CARD_HOVER : darken(BG_CARD, 8));
-		int border = active ? withAlpha(CRIMSON_BRIGHT, 195) : (hovered ? BORDER_HOVER : BORDER_SUBTLE);
-		drawRoundedGradient(ctx, x, y, w, h, r, top, bot);
-		drawRoundedOutline(ctx, x, y, w, h, r, 0.55F, border);
+		float r = 2.0F;
+		int fill = active ? CRIMSON_DARK : (hovered ? BG_CARD_HOVER : BG_CARD);
+		int border = active ? CRIMSON_BRIGHT : (hovered ? BORDER_HOVER : BORDER_SUBTLE);
+		drawRoundedRect(ctx, x, y, w, h, r, fill);
+		drawRoundedOutline(ctx, x, y, w, h, r, active || hovered ? 1.0F : 0.65F, border);
 		int tx = x + (w - VoidTypography.width(font, label)) / 2;
 		int ty = y + (h - 8) / 2;
-		VoidTypography.draw(ctx, font, label, tx, ty, active ? TEXT_PRIMARY : (hovered ? TEXT_PRIMARY : TEXT_SECONDARY));
+		VoidTypography.draw(ctx, font, label, tx, ty, active || hovered ? TEXT_PRIMARY : TEXT_SECONDARY);
 	}
 
 	public static void drawSlider(GuiGraphics ctx, Font font, int x, int y, int w, String label, String badge, int value, int min, int max, boolean active) {
@@ -300,9 +263,9 @@ public final class CrimsonTheme {
 			int bg, int border, int textColor) {
 		int w = VoidTypography.width(font, text) + 10;
 		int h = 11;
-		float r = 4.5F;
+		float r = 1.5F;
 		drawRoundedRect(ctx, x, y, w, h, r, bg);
-		drawRoundedOutline(ctx, x, y, w, h, r, 0.5F, withAlpha(border, 185));
+		drawRoundedOutline(ctx, x, y, w, h, r, 0.75F, withAlpha(border, 220));
 		VoidTypography.draw(ctx, font, text, x + 5, y + 2, textColor);
 		return w;
 	}
@@ -317,7 +280,7 @@ public final class CrimsonTheme {
 		if (w <= 0.2F || h <= 0.2F) return;
 		if (((topColor >>> 24) & 0xFF) == 0 && ((botColor >>> 24) & 0xFF) == 0) return;
 
-		float r = Math.max(0.0F, Math.min(radius, Math.min(w, h) * 0.5F));
+		float r = Math.max(0.0F, Math.min(Math.min(radius, 2.0F), Math.min(w, h) * 0.5F));
 		int arcSteps = 5;
 		int totalPts = (arcSteps + 1) * 4; // 24 points (even -> pairs cleanly into 12 QUADS!)
 		float[] px = new float[totalPts];
@@ -366,7 +329,7 @@ public final class CrimsonTheme {
 		int alpha = (color >>> 24) & 0xFF;
 		if (w <= 0.5F || h <= 0.5F || alpha == 0) return;
 
-		float rOut = Math.max(0.0F, Math.min(radius, Math.min(w, h) * 0.5F));
+		float rOut = Math.max(0.0F, Math.min(Math.min(radius, 2.0F), Math.min(w, h) * 0.5F));
 		float rIn = Math.max(0.0F, rOut - thickness);
 		int arcSteps = 5;
 		int totalPts = (arcSteps + 1) * 4;
@@ -419,6 +382,20 @@ public final class CrimsonTheme {
 		int alpha = (color >>> 24) & 0xFF;
 		if (radius <= 0.2F || alpha == 0) return;
 		GuiVectorRenderer.drawRadialDisc(ctx, false, cx, cy, radius, 24, color, color);
+	}
+
+	private static int contrastText(int color) {
+		float r = linearChannel((color >>> 16) & 0xFF);
+		float g = linearChannel((color >>> 8) & 0xFF);
+		float b = linearChannel(color & 0xFF);
+		float luminance = 0.2126F * r + 0.7152F * g + 0.0722F * b;
+		// The crossover is where black and white provide equal contrast (about 0.179).
+		return luminance > 0.179F ? 0xFF101316 : TEXT_PRIMARY;
+	}
+
+	private static float linearChannel(int channel) {
+		float value = channel / 255.0F;
+		return value <= 0.04045F ? value / 12.92F : (float) Math.pow((value + 0.055F) / 1.055F, 2.4F);
 	}
 
 	public static int withAlpha(int rgbOrArgb, int alpha) {
