@@ -25,7 +25,7 @@ Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`)
 - [x] Identifikasi awal: modul port terdaftar di enam kategori; peta dependensi ada di [inventaris](METEOR-REMOVAL-INVENTORY.md).
 - [x] Combat tidak lagi didaftarkan lewat `Modules.init()`; dokumentasi sementara sudah diperbarui.
 - [x] Player tidak lagi didaftarkan lewat `Modules.init()` dan command `fake-player` dilepas karena bergantung pada modul tersebut.
-- [x] Movement tidak lagi didaftarkan lewat `Modules.init()` dan command `wasp` dilepas. `HighwayBuilder` memakai lookup null-safe untuk referensi modul yang dinonaktifkan.
+- [x] Movement tidak lagi didaftarkan lewat `Modules.init()` dan command `wasp` dilepas. `HighwayBuilder` dan hook input Sneak memakai lookup null-safe setelah modul Movement dilepas.
 - [ ] Hilangkan fitur port lainnya dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
 - [ ] Rapikan kontrol dan README setelah seluruh fitur port tidak lagi tersedia.
 - [x] Build semua target Minecraft setelah Combat dan Player dilepas (GitHub Actions run `50572233167` lulus).

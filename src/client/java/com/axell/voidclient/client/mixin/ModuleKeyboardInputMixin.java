@@ -8,7 +8,7 @@
 
 package com.axell.voidclient.client.mixin;
 
-import com.axell.voidclient.client.meteor.systems.modules.Modules;
+import com.axell.voidclient.client.meteor.systems.modules.ModuleHooks;
 import com.axell.voidclient.client.meteor.systems.modules.movement.Sneak;
 import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import net.minecraft.client.player.ClientInput;
@@ -24,8 +24,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ModuleKeyboardInputMixin extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void void$staySneaking(CallbackInfo ci) {
-		if (Modules.get() == null) return;
-		if (!Modules.get().get(Sneak.class).doVanilla() && !Modules.get().get(Freecam.class).staySneaking()) return;
+		Sneak sneak = ModuleHooks.get(Sneak.class);
+		Freecam freecam = ModuleHooks.get(Freecam.class);
+		if ((sneak == null || !sneak.doVanilla()) && (freecam == null || !freecam.staySneaking())) return;
 		keyPresses = new Input(
 			keyPresses.forward(),
 			keyPresses.backward(),
