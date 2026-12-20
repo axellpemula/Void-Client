@@ -47,7 +47,6 @@
 		"ModuleAmbienceBlockColorsMixin",
 		"ModuleAmbienceLightningBoltRendererMixin",
 		"ModuleAmbienceSkyRendererMixin",
-		"ModuleBeaconScreenMixin",
 		"ModuleBetterChatChatComponentMixin",
 		"ModuleBetterChatChatListenerMixin",
 		"ModuleBetterChatChatScreenMixin",
