@@ -15,8 +15,10 @@ Tujuan: menghapus fitur dan kode hasil port Meteor Client dari Void Client, memp
 ### Fase 0 — Pemetaan dan baseline
 
 - [x] Petakan paket hasil port, dependensi, pemeriksaan lisensi CI, serta bagian README yang menyebut Meteor/Baritone.
-- [ ] Catat baseline build dan status workflow GitHub pada branch ini.
+- [x] Catat baseline build dan status workflow GitHub pada branch ini.
 - [ ] Buat inventaris fitur berdasarkan asalnya: Void, hasil port, dan komponen campuran yang perlu diputuskan saat refactor.
+
+Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`). Audit matrix masih berjalan saat roadmap dicatat (run `50571027628`). Build lokal tidak dapat dijalankan di sandbox karena Java tidak terpasang.
 
 ### Fase 1 — Lepas fitur port dari UI dan pendaftaran fitur
 
