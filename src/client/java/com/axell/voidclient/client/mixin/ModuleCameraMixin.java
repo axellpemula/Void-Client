@@ -3,7 +3,6 @@ package com.axell.voidclient.client.mixin;
 import com.axell.voidclient.client.meteor.systems.modules.world.HighwayBuilder;
 import com.axell.voidclient.client.meteor.systems.modules.world.WorldHooks;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.CameraTweaks;
 import com.axell.voidclient.client.meteor.systems.modules.render.FreeLook;
 import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -13,9 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? if >=26.1 {
 /*import com.axell.voidclient.client.meteor.VoidCore;
 import com.axell.voidclient.client.meteor.events.render.GetFovEvent;
@@ -47,20 +44,6 @@ public abstract class ModuleCameraMixin {
 		setRotation((float) freecam.getYaw(partialTicks), (float) freecam.getPitch(partialTicks));
 		setPosition(freecam.getX(partialTicks), freecam.getY(partialTicks), freecam.getZ(partialTicks));
 		detached = true;
-	}
-
-	// Camera Tweaks: third person distance and clipping
-	@ModifyVariable(method = "getMaxZoom", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-	private float void$cameraDistance(float cameraDist) {
-		if (Modules.get() == null) return cameraDist;
-		CameraTweaks cameraTweaks = Modules.get().get(CameraTweaks.class);
-		return cameraTweaks != null && cameraTweaks.isActive() ? (float) cameraTweaks.distance : cameraDist;
-	}
-
-	@Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
-	private void void$cameraClip(float cameraDist, CallbackInfoReturnable<Float> cir) {
-		CameraTweaks cameraTweaks = Modules.get() == null ? null : Modules.get().get(CameraTweaks.class);
-		if (cameraTweaks != null && cameraTweaks.clip()) cir.setReturnValue(cameraDist);
 	}
 
 	// Free Look: the camera keeps its own rotation
