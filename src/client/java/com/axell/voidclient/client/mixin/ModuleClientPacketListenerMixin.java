@@ -8,33 +8,20 @@
 
 package com.axell.voidclient.client.mixin;
 
-import com.axell.voidclient.client.meteor.VoidCore;
-import com.axell.voidclient.client.meteor.events.world.ChunkDataEvent;
 import com.axell.voidclient.client.meteor.systems.modules.ModuleHooks;
-import com.axell.voidclient.client.meteor.systems.modules.Modules;
 import com.axell.voidclient.client.meteor.systems.modules.player.NoRotate;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
-import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** BlockESP: chunk arrivals from the server. NoRotate: Meteor ClientPacketListenerMixin#onHandleMovePlayerHead/Return. */
+/** NoRotate: preserve the player's view when the server sends a position update. */
 @Mixin(net.minecraft.client.multiplayer.ClientPacketListener.class)
 public abstract class ModuleClientPacketListenerMixin {
-	@Inject(method = "handleLevelChunkWithLight", at = @At("TAIL"))
-	private void void$onHandleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-		Minecraft mc = Minecraft.getInstance();
-		if (Modules.get() == null || mc.level == null) return;
-		LevelChunk chunk = mc.level.getChunk(packet.getX(), packet.getZ());
-		VoidCore.EVENT_BUS.post(new ChunkDataEvent(chunk));
-	}
-
 	@Inject(method = "handleMovePlayer", at = @At("HEAD"))
 	private void void$noRotateHead(ClientboundPlayerPositionPacket packet, CallbackInfo ci, @Share("noRotateYaw") LocalFloatRef yawRef, @Share("noRotatePitch") LocalFloatRef pitchRef) {
 		Minecraft mc = Minecraft.getInstance();

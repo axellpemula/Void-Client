@@ -111,7 +111,6 @@
 		"ModuleKeyboardInputMixin",
 		"ModuleKeyboardMixin",
 		"ModuleLayerRenderStateAccessor",
-		"ModuleLevelChunkMixin",
 		"ModuleLevelRendererMixin",
 		"ModuleLivingEntityParticlesMixin",
 		"ModuleLivingEntityRendererMixin",
