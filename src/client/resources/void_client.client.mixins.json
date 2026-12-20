@@ -163,7 +163,6 @@
 		"ModulePlayerLocalPlayerMixin",
 		"ModulePlayerMinecraftMixin",
 		"ModulePlayerMixin",
-		"ModulePlayerTabOverlayMixin",
 		"ModulePowderSnowBlockMixin",
 		"ModuleScreenEffectRendererMixin",
 		"ModuleScreenMixin",
