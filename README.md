@@ -386,7 +386,7 @@ beserta catatan perubahan; daftar lengkapnya ada di [CREDITS.md](CREDITS.md). Po
 
 | Kategori | Modul |
 |---|---|
-| Combat | Anchor Aura, Anti Anchor, Anti Anvil, Anti Bed, Arrow Dodge, Attribute Swap, Auto Anvil, Auto Armor, Auto City, Auto EXP, Auto Log, Auto Trap, Auto Weapon, Auto Web, Bed Aura, Bow Aimbot, Bow Spam, Burrow, Crystal Aura, Hitboxes, Hole Filler, Kill Aura, Offhand, Quiver, Self Anvil, Self Trap, Self Web, Surround |
+| Combat | Dihapus dari registry fitur pada tahap awal pemisahan. Implementasi sumber akan dibersihkan setelah semua referensi terkait dilepas. |
 | Movement | Air Jump, Anchor, Anti Void, Auto Jump, Auto Walk, Auto Wasp, Blink, Click TP, Elytra Boost, Elytra Fly (Vanilla / Packet / Pitch40 / Bounce), Entity Control, Fast Climb, Flight, GUI Move, High Jump, Jesus, Long Jump, No Fall, No Slow, Parkour, Reverse Step, Safe Walk, Scaffold, Slippy, Sneak, Speed (Strafe / Vanilla), Spider, Sprint, Step, Trident Boost, Velocity |
 | Player | Air Place, Anti AFK, Anti Hunger, Auto Clicker, Auto Eat, Auto Fish, Auto Gap, Auto Mend, Auto Replenish, Auto Respawn, Auto Tool, Break Delay, Chest Swap, EXP Thrower, Fake Player, Fast Use, Ghost Hand, Instant Rebreak, Liquid Interact, Middle Click Extra, Multitask, Name Protect, No Interact, No Mining Trace, No Rotate, No Status Effects, Portals, Potion Saver, Reach, Rotation, Speed Mine |
 | World | Ambience, Auto Breed, Auto Brewer, Auto Mount, Auto Nametag, Auto Shearer, Auto Sign, Auto Smelter, Build Height, Collisions, EChest Farmer, Enderman Look, Excavator (perlu Baritone), Flamethrower, Highway Builder, Liquid Filler, No Ghost Blocks, Nuker, Packet Mine, Spawn Proofer, Stash Finder, Timer |

@@ -22,10 +22,11 @@ Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`)
 
 ### Fase 1 — Lepas fitur port dari UI dan pendaftaran fitur
 
-- Identifikasi semua modul/command Meteor yang didaftarkan, kategori dashboard, keybind, dan akses UI-nya.
-- Hilangkan fitur port dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
-- Rapikan kontrol dan README hanya mengikuti perilaku yang benar-benar tersisa.
-- Build semua target Minecraft; perbaiki referensi kompilasi yang hilang.
+- [x] Identifikasi awal: modul port terdaftar di enam kategori; peta dependensi ada di [inventaris](METEOR-REMOVAL-INVENTORY.md).
+- [x] Combat tidak lagi didaftarkan lewat `Modules.init()`; dokumentasi sementara sudah diperbarui.
+- [ ] Hilangkan fitur port lainnya dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
+- [ ] Rapikan kontrol dan README setelah seluruh fitur port tidak lagi tersedia.
+- [ ] Build semua target Minecraft; perbaiki referensi kompilasi yang hilang.
 
 ### Fase 2 — Hapus implementasi fitur port
 
