@@ -10,7 +10,6 @@ package com.axell.voidclient.client.mixin;
 
 import com.axell.voidclient.client.meteor.systems.modules.ModuleHooks;
 import com.axell.voidclient.client.meteor.systems.modules.movement.Sneak;
-import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -19,14 +18,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Freecam "stay sneaking" and Sneak (vanilla mode): the player keeps sneaking. */
+/** Sneak (vanilla mode): keep the player sneaking while the module is active. */
 @Mixin(KeyboardInput.class)
 public abstract class ModuleKeyboardInputMixin extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void void$staySneaking(CallbackInfo ci) {
 		Sneak sneak = ModuleHooks.get(Sneak.class);
-		Freecam freecam = ModuleHooks.get(Freecam.class);
-		if ((sneak == null || !sneak.doVanilla()) && (freecam == null || !freecam.staySneaking())) return;
+		if (sneak == null || !sneak.doVanilla()) return;
 		keyPresses = new Input(
 			keyPresses.forward(),
 			keyPresses.backward(),

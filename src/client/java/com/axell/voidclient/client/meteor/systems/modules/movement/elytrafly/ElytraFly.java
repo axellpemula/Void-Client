@@ -24,7 +24,6 @@ import com.axell.voidclient.client.meteor.systems.modules.movement.elytrafly.mod
 import com.axell.voidclient.client.meteor.systems.modules.movement.elytrafly.modes.Vanilla;
 import com.axell.voidclient.client.meteor.systems.modules.player.ChestSwap;
 import com.axell.voidclient.client.meteor.systems.modules.player.Rotation;
-import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -459,7 +458,7 @@ public class ElytraFly extends Module {
             }
         }
 
-        if (autoHover.get() && mc.player.input.keyPresses.shift() && !Modules.get().get(Freecam.class).isActive() && mc.player.isFallFlying() && flightMode.get() != ElytraFlightModes.Bounce) {
+        if (autoHover.get() && mc.player.input.keyPresses.shift() && mc.player.isFallFlying() && flightMode.get() != ElytraFlightModes.Bounce) {
             BlockState underState = mc.level.getBlockState(mc.player.blockPosition().below());
             Block under = underState.getBlock();
             BlockState under2State = mc.level.getBlockState(mc.player.blockPosition().below().below());

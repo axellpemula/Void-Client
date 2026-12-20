@@ -14,7 +14,6 @@ import com.axell.voidclient.client.meteor.VoidCore;
 import com.axell.voidclient.client.meteor.events.game.OpenScreenEvent;
 import net.minecraft.client.Minecraft;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,35 +31,21 @@ public abstract class ModuleClientMixin {
 	@Shadow
 	public abstract Entity getCameraEntity();
 
-	// Freecam: pick the crosshair target from the freecam position (<26.1: GameRenderer#pick, see ModuleGameRendererMixin)
+	// Highway Builder: pick with its temporary camera rotation.
 	@Inject(method = "pick", at = @At("HEAD"), cancellable = true)
-	private void void$freecamPick(float partialTicks, CallbackInfo ci) {
+	private void void$highwayBuilderPick(float partialTicks, CallbackInfo ci) {
 		if (Modules.get() == null) return;
-		Freecam freecam = Modules.get().get(Freecam.class);
-		Entity cameraE = getCameraEntity();
-		if (freecam == null || !freecam.isActive()) {
-			// Highway Builder: pick with the camera rotation
-			HighwayBuilder highwayBuilder = Modules.get().get(HighwayBuilder.class);
-			if (highwayBuilder == null || !highwayBuilder.startPick(cameraE)) return;
-
-			ci.cancel();
-			try {
-				pick(partialTicks);
-			} finally {
-				highwayBuilder.endPick(cameraE);
-			}
-			return;
-		}
-		if (!freecam.startPick(cameraE)) return;
+		HighwayBuilder highwayBuilder = Modules.get().get(HighwayBuilder.class);
+		Entity cameraEntity = getCameraEntity();
+		if (highwayBuilder == null || !highwayBuilder.startPick(cameraEntity)) return;
 
 		ci.cancel();
 		try {
 			pick(partialTicks);
 		} finally {
-			freecam.endPick(cameraE);
+			highwayBuilder.endPick(cameraEntity);
 		}
 	}
-
 	*///?}
 	@Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
 	private void void$onSetScreen(Screen screen, CallbackInfo ci) {

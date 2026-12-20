@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Freecam: no cave culling while the camera can be inside blocks. */
+/** NoRender: optionally disable cave culling. */
 @Mixin(VisGraph.class)
 public abstract class ModuleVisGraphMixin {
 	@Inject(method = "setOpaque", at = @At("HEAD"), cancellable = true)

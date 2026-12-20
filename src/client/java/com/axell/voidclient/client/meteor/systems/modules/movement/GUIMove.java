@@ -16,8 +16,6 @@ import com.axell.voidclient.client.mixin.CreativeModeInventoryScreenAccessor;
 import com.axell.voidclient.client.meteor.settings.*;
 import com.axell.voidclient.client.meteor.systems.modules.Categories;
 import com.axell.voidclient.client.meteor.systems.modules.Module;
-import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import com.axell.voidclient.client.meteor.utils.misc.input.Input;
 import com.axell.voidclient.client.meteor.utils.misc.input.KeyAction;
 import meteordevelopment.orbit.EventHandler;
@@ -143,32 +141,17 @@ public class GUIMove extends Module {
 
         float rotationDelta = Math.min((float) (rotateSpeed.get() * event.frameTime * 20f), 100);
 
-        Freecam freecam = Modules.get().get(Freecam.class);
-
         if (arrowsRotate.get()) {
-            if (!freecam.isActive()) {
-                float yaw = mc.player.getYRot();
-                float pitch = mc.player.getXRot();
+            float yaw = mc.player.getYRot();
+            float pitch = mc.player.getXRot();
 
-                if (Input.isKeyPressed(GLFW_KEY_LEFT)) yaw -= rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_RIGHT)) yaw += rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_UP)) pitch -= rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_DOWN)) pitch += rotationDelta;
+            if (Input.isKeyPressed(GLFW_KEY_LEFT)) yaw -= rotationDelta;
+            if (Input.isKeyPressed(GLFW_KEY_RIGHT)) yaw += rotationDelta;
+            if (Input.isKeyPressed(GLFW_KEY_UP)) pitch -= rotationDelta;
+            if (Input.isKeyPressed(GLFW_KEY_DOWN)) pitch += rotationDelta;
 
-                pitch = Mth.clamp(pitch, -90, 90);
-
-                mc.player.setYRot(yaw);
-                mc.player.setXRot(pitch);
-            } else {
-                double dy = 0, dx = 0;
-
-                if (Input.isKeyPressed(GLFW_KEY_LEFT)) dy = -rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_RIGHT)) dy = rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_UP)) dx = -rotationDelta;
-                if (Input.isKeyPressed(GLFW_KEY_DOWN)) dx = rotationDelta;
-
-                freecam.changeLookDirection(dy, dx);
-            }
+            mc.player.setYRot(yaw);
+            mc.player.setXRot(Mth.clamp(pitch, -90, 90));
         }
     }
 

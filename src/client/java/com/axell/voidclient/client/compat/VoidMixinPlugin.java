@@ -16,13 +16,11 @@ import java.util.Set;
  * Client mixin plugin (lives outside the mixin package: Mixin refuses to load classes from it).
  * <ul>
  *   <li>Mixins in {@code .sodium} only apply when Sodium is installed.</li>
- *   <li>Mixins in {@code .baritone} only apply when Baritone is installed.</li>
  *   <li>Sodium renderer internals differ per Minecraft version, so those mixins are added here when needed.</li>
  * </ul>
  */
 public class VoidMixinPlugin implements IMixinConfigPlugin {
 	private static final String SODIUM_PACKAGE = "com.axell.voidclient.client.mixin.sodium.";
-	private static final String BARITONE_PACKAGE = "com.axell.voidclient.client.mixin.baritone.";
 
 	@Override
 	public void onLoad(String mixinPackage) {
@@ -36,7 +34,6 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		if (mixinClassName.startsWith(SODIUM_PACKAGE)) return OptionalMods.SODIUM;
-		if (mixinClassName.startsWith(BARITONE_PACKAGE)) return OptionalMods.BARITONE;
 		return true;
 	}
 
@@ -65,8 +62,6 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 
 		// Sodium (NoRender fog); not even listed without Sodium, Mixin would log the missing targets
 		if (OptionalMods.SODIUM) addSodium(mixins);
-		// Baritone (optional soft dependency): Baritone's own classes, Mixin must not see them without Baritone
-		if (OptionalMods.BARITONE) mixins.add("baritone.BaritoneComeCommandMixin");
 		return mixins;
 	}
 
