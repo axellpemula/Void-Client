@@ -23,29 +23,6 @@ import com.axell.voidclient.client.meteor.systems.modules.misc.PacketLogger;
 import com.axell.voidclient.client.meteor.systems.modules.misc.ServerSpoof;
 import com.axell.voidclient.client.meteor.systems.modules.misc.SoundBlocker;
 import com.axell.voidclient.client.meteor.systems.modules.misc.Spam;
-import com.axell.voidclient.client.meteor.pathing.BaritoneUtils;
-import com.axell.voidclient.client.meteor.systems.modules.world.Excavator;
-import com.axell.voidclient.client.meteor.systems.modules.world.Ambience;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoBreed;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoBrewer;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoMount;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoNametag;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoShearer;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoSign;
-import com.axell.voidclient.client.meteor.systems.modules.world.AutoSmelter;
-import com.axell.voidclient.client.meteor.systems.modules.world.BuildHeight;
-import com.axell.voidclient.client.meteor.systems.modules.world.Collisions;
-import com.axell.voidclient.client.meteor.systems.modules.world.EChestFarmer;
-import com.axell.voidclient.client.meteor.systems.modules.world.EndermanLook;
-import com.axell.voidclient.client.meteor.systems.modules.world.Flamethrower;
-import com.axell.voidclient.client.meteor.systems.modules.world.HighwayBuilder;
-import com.axell.voidclient.client.meteor.systems.modules.world.LiquidFiller;
-import com.axell.voidclient.client.meteor.systems.modules.world.NoGhostBlocks;
-import com.axell.voidclient.client.meteor.systems.modules.world.Nuker;
-import com.axell.voidclient.client.meteor.systems.modules.world.PacketMine;
-import com.axell.voidclient.client.meteor.systems.modules.world.SpawnProofer;
-import com.axell.voidclient.client.meteor.systems.modules.world.StashFinder;
-import com.axell.voidclient.client.meteor.systems.modules.world.Timer;
 import com.axell.voidclient.client.meteor.systems.modules.render.*;
 import com.axell.voidclient.client.meteor.systems.modules.render.blockesp.BlockESP;
 import com.axell.voidclient.client.meteor.systems.modules.render.marker.Marker;
@@ -104,7 +81,6 @@ public class Modules extends System<Modules> {
     /** Every ported module is listed here (one line each), grouped by category like Meteor's Modules. */
     @Override
     public void init() {
-        initWorld();
         initMisc();
         initRender();
     }
@@ -126,32 +102,6 @@ public class Modules extends System<Modules> {
         add(new SoundBlocker());
         add(new Spam());
         add(new Swarm());
-    }
-
-    // Meteor VeinMiner and InfinityMiner are not ported (Void has its own); Excavator only exists with Baritone
-    private void initWorld() {
-        add(new Ambience());
-        add(new AutoBreed());
-        add(new AutoBrewer());
-        add(new AutoMount());
-        add(new AutoNametag());
-        add(new AutoShearer());
-        add(new AutoSign());
-        add(new AutoSmelter());
-        add(new BuildHeight());
-        add(new Collisions());
-        add(new EChestFarmer());
-        add(new EndermanLook());
-        if (BaritoneUtils.IS_AVAILABLE) add(new Excavator());
-        add(new Flamethrower());
-        add(new HighwayBuilder());
-        add(new LiquidFiller());
-        add(new NoGhostBlocks());
-        add(new Nuker());
-        add(new PacketMine());
-        add(new SpawnProofer());
-        add(new StashFinder());
-        add(new Timer());
     }
 
     private void initRender() {

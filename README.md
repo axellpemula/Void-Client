@@ -389,11 +389,11 @@ beserta catatan perubahan; daftar lengkapnya ada di [CREDITS.md](CREDITS.md). Po
 | Combat | Dihapus dari registry fitur pada tahap awal pemisahan. Implementasi sumber akan dibersihkan setelah semua referensi terkait dilepas. |
 | Movement | Dihapus dari registry. Command `wasp` tidak lagi didaftarkan; beberapa konsumen internal dibuat aman saat modul terkait tidak tersedia. Source menunggu pembersihan dependensi. |
 | Player | Dihapus dari registry pada tahap lanjutan. Command Fake Player juga tidak lagi didaftarkan. Kode sumber menunggu pembersihan dependensi. |
-| World | Ambience, Auto Breed, Auto Brewer, Auto Mount, Auto Nametag, Auto Shearer, Auto Sign, Auto Smelter, Build Height, Collisions, EChest Farmer, Enderman Look, Excavator (perlu Baritone), Flamethrower, Highway Builder, Liquid Filler, No Ghost Blocks, Nuker, Packet Mine, Spawn Proofer, Stash Finder, Timer |
+| World | Dihapus dari registry. Hook terkait World menjaga perilaku vanilla saat modul port tidak tersedia; source menunggu pembersihan mixin dan dependensi. |
 | Misc | Anti Packet Kick, Auto Reconnect, Better Beacons, Better Chat, Book Bot, Inventory Tweaks, Message Aura, Notebot, Notifier, Packet Canceller, Packet Logger, Server Spoof, Sound Blocker, Spam, Swarm |
 | Render | Better Tab, Better Tooltips (inti), Block ESP, Block Selection, Blur (blur vanilla), Boss Stack, Break Indicators, Breadcrumbs, Camera Tweaks, Chams, City ESP, Entity Owner, ESP (Box / 2D / Glow), Free Look, Freecam, Hand View, Hole ESP, Item Highlight, Item Physics, Light Overlay, Logout Spots, Marker (Cuboid / Sphere 2D), Nametags, No Render, Pop Chams, Time Changer, Tracers, Trail, Trajectories, Tunnel ESP, Void ESP, Wall Hack, Weather Changer, Xray, Zoom |
 
-Modul yang tumpang tindih dengan fitur asli (misalnya Fullbright, Waypoints, Auto Totem, Criticals, Vein Miner, dan Infinity Miner) tetap memakai versi Void. Excavator hanya muncul kalau Baritone terpasang.
+Modul yang tumpang tindih dengan fitur asli (misalnya Fullbright, Waypoints, Auto Totem, Criticals, Vein Miner, dan Infinity Miner) tetap memakai versi Void.
 
 Better Chat (filter regex, anti spam, anti clear, timestamp, kepala pemain, chat lebih panjang, prefix/suffix, fancy,
 proteksi koordinat, simpan riwayat) berjalan di ketiga versi; pesan Void (`[Void]`) memakai emblem Void sebagai
@@ -443,8 +443,7 @@ browser dengan kode perangkat, memakai [MinecraftAuth](https://github.com/RaphiM
 Void Client **tidak membundel Baritone**. Pasang build Baritone api-fabric yang cocok dengan versi Minecraft-mu (fork
 Meteor), dan fitur berikut otomatis aktif:
 
-- Modul **Excavator** (pilih dua sudut lalu gali area), Swarm `follow` / `goto` / `scatter`, dan tombol path ke stash
-  pada notifikasi **Stash Finder**.
+- Swarm `follow` / `goto` / `scatter` menggunakan Baritone untuk navigasi.
 - **Freecam**: klik kiri (opsi *click-to-path*, bisa wajib klik dua kali) untuk menyuruh Baritone berjalan ke blok atau
   entitas yang dilihat kamera; `#come` berjalan ke posisi kamera Freecam.
 - Koordinat di pesan chat Void bisa diklik untuk menjadikannya tujuan Baritone, dan pesan berprefix Baritone (`#`) tidak
@@ -452,13 +451,13 @@ Meteor), dan fitur berikut otomatis aktif:
 - Halaman **Baritone** di sidebar dashboard berisi seluruh setting Baritone (checkbox, angka, teks, warna, daftar blok
   dan item) dengan tombol simpan ke `settings.txt` Baritone.
 
-Tanpa Baritone, semua fitur di atas diam (Excavator tidak terdaftar dan halaman Baritone hanya menampilkan petunjuk).
+Tanpa Baritone, fitur navigasi di atas tidak berjalan; halaman **Baritone** hanya menampilkan petunjuk.
 
 Xray, Wall Hack, dan No Render juga bekerja dengan **[Sodium](https://modrinth.com/mod/sodium)** (opsional): mixin
 kompatibilitasnya hanya aktif kalau Sodium terpasang. Dengan shader Iris aktif, blok yang disembunyikan Xray tidak digambar
 sama sekali (tanpa transparansi).
 
-> ⚠️ Beberapa modul (ESP, Tracers, Reach, Speed Mine, Flight, Speed, No Fall, Velocity, Timer, dan sejenisnya) bisa dianggap curang dan terdeteksi anticheat di server multiplayer.
+> ⚠️ Beberapa fitur visual seperti ESP, Tracers, Wall Hack, dan Xray dapat melanggar aturan server multiplayer.
 > Gunakan sesuai aturan server.
 
 ---
