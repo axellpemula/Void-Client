@@ -63,15 +63,7 @@ public class BlueprintScannerScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		if (this.minecraft != null && this.minecraft.level != null) {
-			try {
-				this.renderBlurredBackground(context);
-			} catch (Exception ignored) {
-			}
-		}
-		int topTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 132);
-		int botTint = CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_TOP, 168);
-		context.fillGradient(0, 0, this.width, this.height, topTint, botTint);
+		context.fill(0, 0, this.width, this.height, 0x70000000);
 	}
 
 	@Override
@@ -124,16 +116,12 @@ public class BlueprintScannerScreen extends Screen {
 			CrimsonTheme.drawPanel(ctx, panelX, panelY, panelW, panelH);
 
 			// Header Bar
-			CrimsonTheme.drawRoundedGradient(ctx, panelX + 1, panelY + 1, panelW - 2, headerH - 1, 7.0F,
-					CrimsonTheme.BG_HEADER_TOP, CrimsonTheme.BG_HEADER_BOT);
-			ctx.fillGradient(panelX + 2, panelY + headerH, panelX + panelW - 2, panelY + headerH + 1,
-					CrimsonTheme.withAlpha(CrimsonTheme.BORDER_OUTER, 200),
-					CrimsonTheme.withAlpha(CrimsonTheme.BORDER_SUBTLE, 140));
+			ctx.fill(panelX + 1, panelY + 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.BG_HEADER_TOP);
+			ctx.fill(panelX + 1, panelY + headerH - 1, panelX + panelW - 1, panelY + headerH, CrimsonTheme.CRIMSON);
 
-			CrimsonTheme.drawCircle(ctx, panelX + 18, panelY + 16, 10.5F, 0x342AE4FF);
 			ctx.renderItem(new ItemStack(VoidItems.BLUEPRINT_SCANNER), panelX + 10, panelY + 8);
 
-			String title = "BLUEPRINT SCANNER";
+			String title = "Blueprint Scanner";
 			String sub = langIndonesian ? "Maks 64x64x64 · Lintas-Dunia" : "Max 64x64x64 · Cross-World";
 			VoidTypography.draw(ctx, this.font, title, panelX + 33, panelY + 7, CrimsonTheme.TEXT_PRIMARY);
 			VoidTypography.draw(ctx, this.font, sub, panelX + 33, panelY + 18, CrimsonTheme.TEXT_MUTED);
@@ -160,7 +148,7 @@ public class BlueprintScannerScreen extends Screen {
 			String studioLbl = "Builder";
 			int studioW = VoidTypography.width(this.font, studioLbl) + 14;
 			int studioX = langX - 4 - studioW;
-			CrimsonTheme.drawButton(ctx, this.font, studioX, btnY, studioW, 18, studioLbl, 0xFF19A96B,
+			CrimsonTheme.drawButton(ctx, this.font, studioX, btnY, studioW, 18, studioLbl, CrimsonTheme.CRIMSON_DARK,
 					inRect(mouseX, mouseY, studioX, btnY, studioW, 18));
 			clickZones.add(new ClickZone(studioX, btnY, studioW, 18, () -> {
 				s.builderInspectMode = false;

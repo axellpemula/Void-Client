@@ -184,15 +184,7 @@ public class WaypointNameScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
-		if (this.minecraft != null && this.minecraft.level != null) {
-			try {
-				this.renderBlurredBackground(ctx);
-			} catch (Exception ignored) {
-			}
-		}
-		ctx.fillGradient(0, 0, this.width, this.height,
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 132),
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_TOP, 168));
+		ctx.fill(0, 0, this.width, this.height, 0x70000000);
 	}
 
 	@Override
@@ -204,14 +196,13 @@ public class WaypointNameScreen extends Screen {
 		int panelY = panelY();
 
 		// Panel frame
-		CrimsonTheme.drawRoundedGradient(ctx, panelX - 6, panelY - 6, panelW + 12, 180, 8.0F,
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_WINDOW, 235),
-				CrimsonTheme.withAlpha(CrimsonTheme.BG_HEADER_BOT, 235));
-		CrimsonTheme.drawRoundedOutline(ctx, panelX - 6, panelY - 6, panelW + 12, 180, 8.0F,
-				0.7F, CrimsonTheme.withAlpha(CrimsonTheme.CRIMSON, 140));
+		CrimsonTheme.drawRoundedRect(ctx, panelX - 6, panelY - 6, panelW + 12, 180, 2.0F,
+				CrimsonTheme.BG_WINDOW);
+		CrimsonTheme.drawRoundedOutline(ctx, panelX - 6, panelY - 6, panelW + 12, 180, 2.0F,
+				0.8F, CrimsonTheme.BORDER_OUTER);
 
 		// Title
-		CrimsonTheme.drawSectionHeader(ctx, this.font, panelX, panelY, panelW, "SAVE WAYPOINT");
+		CrimsonTheme.drawSectionHeader(ctx, this.font, panelX, panelY, panelW, "Save waypoint");
 
 		// Color swatch row
 		int swY = panelY + 18;
