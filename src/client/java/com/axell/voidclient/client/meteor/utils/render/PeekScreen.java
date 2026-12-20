@@ -4,7 +4,7 @@
  *
  * Modified for Void Client by xVoid Axell, 2026 (GPL-3.0 section 5a).
  * Original: https://github.com/MeteorDevelopment/meteor-client/blob/efb676db75/src/main/java/meteordevelopment/meteorclient/utils/render/PeekScreen.java
- * Void: read-only shulker-box style view; no shulker colour tint and no nested peeking (BetterTooltips is not ported).
+ * Void: read-only shulker-box style view; no shulker colour tint or nested peeking.
  */
 
 package com.axell.voidclient.client.meteor.utils.render;

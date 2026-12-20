@@ -11,7 +11,6 @@ package com.axell.voidclient.client.meteor.utils;
 import com.axell.voidclient.client.meteor.mixininterface.IMinecraft;
 import com.axell.voidclient.client.meteor.VoidCore;
 import com.axell.voidclient.client.meteor.events.world.TickEvent;
-import com.axell.voidclient.client.meteor.systems.modules.render.BetterTooltips;
 import com.axell.voidclient.client.meteor.utils.player.EChestMemory;
 import com.axell.voidclient.client.meteor.utils.render.color.Color;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -259,7 +258,7 @@ public class Utils {
     public static Color getShulkerColor(ItemStack shulkerItem) {
         if (shulkerItem.getItem() instanceof BlockItem blockItem) {
             Block block = blockItem.getBlock();
-            if (block == Blocks.ENDER_CHEST) return BetterTooltips.ECHEST_COLOR;
+            if (block == Blocks.ENDER_CHEST) return new Color(0, 50, 50);
 
             if (block instanceof ShulkerBoxBlock shulkerBlock) {
                 DyeColor dye = shulkerBlock.getColor();
