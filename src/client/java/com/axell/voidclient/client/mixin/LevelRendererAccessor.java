@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.SortedSet;
 
-/** BreakIndicators: block-breaking progress of other players (Meteor reads this through ClientLevel on 26.3). */
+/** Access to block-breaking progress tracked by the level renderer. */
 @Mixin(LevelRenderer.class)
 public interface LevelRendererAccessor {
 	@Accessor("destructionProgress")

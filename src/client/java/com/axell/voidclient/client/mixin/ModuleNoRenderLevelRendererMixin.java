@@ -10,7 +10,6 @@ package com.axell.voidclient.client.mixin;
 
 import com.axell.voidclient.client.meteor.systems.modules.ModuleHooks;
 import com.axell.voidclient.client.meteor.systems.modules.render.NoRender;
-import com.axell.voidclient.client.meteor.systems.modules.render.BreakIndicators;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,7 +22,7 @@ import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //?}
 
-// NoRender: sky darkening from blindness / darkness, block break overlay (also hidden while BreakIndicators is on).
+// NoRender: sky darkening from blindness / darkness and block break overlay.
 @Mixin(LevelRenderer.class)
 public abstract class ModuleNoRenderLevelRendererMixin {
 	//? if >=26.1 {
@@ -40,6 +39,6 @@ public abstract class ModuleNoRenderLevelRendererMixin {
 
 	@Inject(method = "extractBlockDestroyAnimation", at = @At("HEAD"), cancellable = true)
 	private void void$noBlockBreakOverlay(CallbackInfo ci) {
-		if (ModuleHooks.isActive(BreakIndicators.class) || ModuleHooks.noRender(NoRender::noBlockBreakOverlay)) ci.cancel();
+		if (ModuleHooks.noRender(NoRender::noBlockBreakOverlay)) ci.cancel();
 	}
 }

@@ -18,7 +18,7 @@ public interface MultiPlayerGameModeAccessor {
 	@Invoker("startPrediction")
 	void void$startPrediction(ClientLevel level, PredictiveAction predictiveAction);
 
-	/** BreakIndicators: current mining progress (0..1). */
+	/** Current local mining progress (0..1). */
 	@Accessor("destroyProgress")
 	float void$getDestroyProgress();
 
@@ -26,7 +26,7 @@ public interface MultiPlayerGameModeAccessor {
 	@Accessor("destroyProgress")
 	void void$setDestroyProgress(float progress);
 
-	/** BreakIndicators: block being mined by the local player. */
+	/** Block currently being mined by the local player. */
 	@Accessor("destroyBlockPos")
 	BlockPos void$getDestroyBlockPos();
 }

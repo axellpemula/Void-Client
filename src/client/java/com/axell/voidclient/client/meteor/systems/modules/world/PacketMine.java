@@ -18,7 +18,6 @@ import com.axell.voidclient.client.meteor.settings.*;
 import com.axell.voidclient.client.meteor.systems.modules.Categories;
 import com.axell.voidclient.client.meteor.systems.modules.Module;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.BreakIndicators;
 import com.axell.voidclient.client.meteor.utils.Utils;
 import com.axell.voidclient.client.meteor.utils.misc.Pool;
 import com.axell.voidclient.client.meteor.utils.player.FindItemResult;
@@ -199,9 +198,7 @@ public class PacketMine extends Module {
         if (!render.get()) return;
 
         for (MyBlock block : blocks) {
-            if (!Modules.get().get(BreakIndicators.class).isActive() || !Modules.get().get(BreakIndicators.class).packetMine.get() || !block.mining) {
-                block.render(event);
-            }
+            block.render(event);
         }
     }
 
