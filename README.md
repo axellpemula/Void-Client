@@ -387,7 +387,7 @@ beserta catatan perubahan; daftar lengkapnya ada di [CREDITS.md](CREDITS.md). Po
 | Kategori | Modul |
 |---|---|
 | Combat | Dihapus dari registry fitur pada tahap awal pemisahan. Implementasi sumber akan dibersihkan setelah semua referensi terkait dilepas. |
-| Movement | Air Jump, Anchor, Anti Void, Auto Jump, Auto Walk, Auto Wasp, Blink, Click TP, Elytra Boost, Elytra Fly (Vanilla / Packet / Pitch40 / Bounce), Entity Control, Fast Climb, Flight, GUI Move, High Jump, Jesus, Long Jump, No Fall, No Slow, Parkour, Reverse Step, Safe Walk, Scaffold, Slippy, Sneak, Speed (Strafe / Vanilla), Spider, Sprint, Step, Trident Boost, Velocity |
+| Movement | Dihapus dari registry. Command `wasp` tidak lagi didaftarkan; beberapa konsumen internal dibuat aman saat modul terkait tidak tersedia. Source menunggu pembersihan dependensi. |
 | Player | Dihapus dari registry pada tahap lanjutan. Command Fake Player juga tidak lagi didaftarkan. Kode sumber menunggu pembersihan dependensi. |
 | World | Ambience, Auto Breed, Auto Brewer, Auto Mount, Auto Nametag, Auto Shearer, Auto Sign, Auto Smelter, Build Height, Collisions, EChest Farmer, Enderman Look, Excavator (perlu Baritone), Flamethrower, Highway Builder, Liquid Filler, No Ghost Blocks, Nuker, Packet Mine, Spawn Proofer, Stash Finder, Timer |
 | Misc | Anti Packet Kick, Auto Reconnect, Better Beacons, Better Chat, Book Bot, Inventory Tweaks, Message Aura, Notebot, Notifier, Packet Canceller, Packet Logger, Server Spoof, Sound Blocker, Spam, Swarm |
@@ -403,12 +403,6 @@ Notebot memutar lagu `.nbs` (Note Block Studio) dan `.txt` dari folder `config/v
 lewat socket) bisa di-Start/Stop dari dashboard dan dikendalikan dengan `/vc swarm` (follow/goto/scatter memakai
 Baritone). Macro (`/vc macro`) dan Profile (`/vc profiles`) juga ikut; `/vc waypoint` memakai waypoint Void,
 dan `/vc locate` memindai chunk yang sudah dimuat (dengan Baritone, mode eye of ender juga mengikuti mata yang dilempar).
-Tombak (spear) dan enchant Lunge di Kill Aura, Hitboxes, dan Attribute Swap hanya ada di 1.21.11 ke atas.
-
-GUI Move membiarkan pemain bergerak saat inventory atau dashboard Void terbuka (mode *GUI* = dashboard Void), dan
-otomatis berhenti selama kamu mengetik di kolom teks dashboard. Timer ikut di-port lebih awal karena dipakai Speed,
-Fast Climb, dan No Slow.
-
 ### 🧾 HUD (Meteor)
 
 HUD Meteor ikut di-port dengan ke-16 elemennya: **Text** (dengan preset FPS, TPS, Ping, Speed, Game mode, Durability,

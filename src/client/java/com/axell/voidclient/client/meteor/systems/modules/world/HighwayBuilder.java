@@ -512,13 +512,13 @@ public class HighwayBuilder extends Module {
         if (placementsPerTick.get() > 1 && rotation.get().place)
             warning("With rotations enabled, you can place at most 1 block per tick.");
 
-        if (Modules.get().get(InstantRebreak.class).isActive())
+        if (Modules.get().isActive(InstantRebreak.class))
             warning("It's recommended to disable the Instant Rebreak module and instead use the 'instantly-rebreak-echests' setting to avoid errors.");
-        if (Modules.get().get(Speed.class).isActive() && dir.diagonal)
+        if (Modules.get().isActive(Speed.class) && dir.diagonal)
             warning("It's recommended to disable the Speed module to avoid misalignment on diagonals.");
-        if (!Modules.get().get(Velocity.class).isActive())
+        if (!Modules.get().isActive(Velocity.class))
             warning("It's recommended to enable the Velocity module to avoid misalignment (entity pushing, liquid movement).");
-        if (!warned && Modules.get().get(NoGhostBlocks.class).isActive()) {
+        if (!warned && Modules.get().isActive(NoGhostBlocks.class)) {
             info("The No Ghost Blocks module is useful to prevent desyncs on laggy servers. However, it will also slow Highway Builder down, and comes with the risks of incorrect statistics and packet kicks.");
             warned = true;
         }
