@@ -15,16 +15,13 @@ import java.util.Set;
 /**
  * Client mixin plugin (lives outside the mixin package: Mixin refuses to load classes from it).
  * <ul>
- *   <li>Mixins in {@code .sodium} only apply when Sodium is installed, mixins in {@code .indigo} only with Fabric Indigo
- *   (the same gating Meteor uses for its optional renderer mixins).</li>
+ *   <li>Mixins in {@code .sodium} only apply when Sodium is installed.</li>
  *   <li>Mixins in {@code .baritone} only apply when Baritone is installed.</li>
- *   <li>The Sodium / Indigo renderer internals differ per Minecraft version, so those mixins are not listed in the JSON
- *   config but added here per version (the other versions compile them as empty files).</li>
+ *   <li>Sodium renderer internals differ per Minecraft version, so those mixins are added here when needed.</li>
  * </ul>
  */
 public class VoidMixinPlugin implements IMixinConfigPlugin {
 	private static final String SODIUM_PACKAGE = "com.axell.voidclient.client.mixin.sodium.";
-	private static final String INDIGO_PACKAGE = "com.axell.voidclient.client.mixin.indigo.";
 	private static final String BARITONE_PACKAGE = "com.axell.voidclient.client.mixin.baritone.";
 
 	@Override
@@ -39,7 +36,6 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		if (mixinClassName.startsWith(SODIUM_PACKAGE)) return OptionalMods.SODIUM;
-		if (mixinClassName.startsWith(INDIGO_PACKAGE)) return OptionalMods.INDIGO;
 		if (mixinClassName.startsWith(BARITONE_PACKAGE)) return OptionalMods.BARITONE;
 		return true;
 	}
@@ -53,9 +49,6 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 		List<String> mixins = new ArrayList<>();
 
 		// Vanilla classes that only exist on some versions
-		//? if <26.1 {
-		mixins.add("ModuleItemBlockRenderTypesMixin");
-		//?}
 		//? if >=1.21.11 {
 		mixins.add("ModuleBetterChatGraphicsAccessMixin");
 		mixins.add("ModuleBetterChatBackgroundGraphicsAccessMixin");
@@ -70,37 +63,16 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 		/*mixins.add("ModuleEntityFluidInteractionMixin");
 		*///?}
 
-		// Sodium (Xray / NoRender fog); not even listed without Sodium, Mixin would log the missing targets
+		// Sodium (NoRender fog); not even listed without Sodium, Mixin would log the missing targets
 		if (OptionalMods.SODIUM) addSodium(mixins);
-		if (OptionalMods.INDIGO) addIndigo(mixins);
 		// Baritone (optional soft dependency): Baritone's own classes, Mixin must not see them without Baritone
 		if (OptionalMods.BARITONE) mixins.add("baritone.BaritoneComeCommandMixin");
 		return mixins;
 	}
 
 	private static void addSodium(List<String> mixins) {
-		mixins.add("sodium.SodiumBlockRendererMixin");
-		mixins.add("sodium.SodiumFluidRendererImplMixin");
 		mixins.add("sodium.SodiumFluidRendererImplDefaultRenderContextMixin");
-		mixins.add("sodium.SodiumLightDataAccessMixin");
 		mixins.add("sodium.SodiumWorldRendererMixin");
-		//? if >=1.21.11 {
-		mixins.add("sodium.SodiumAbstractBlockRenderContextMixin");
-		mixins.add("sodium.SodiumDefaultFluidRendererMixin");
-		mixins.add("sodium.SodiumInnerPartitionBSPNodeMixin");
-		//?} else {
-		/*mixins.add("sodium.SodiumBlockOcclusionCacheMixin");
-		*///?}
-	}
-
-	// Fabric Indigo (vanilla terrain goes through Indigo whenever Fabric API is installed)
-	private static void addIndigo(List<String> mixins) {
-		//? if >=26.1 {
-		/*mixins.add("indigo.IndigoAltModelBlockRendererImplMixin");
-		*///?} else {
-		mixins.add("indigo.IndigoAbstractTerrainRenderContextMixin");
-		mixins.add("indigo.IndigoBlockRenderInfoMixin");
-		//?}
 	}
 
 	@Override

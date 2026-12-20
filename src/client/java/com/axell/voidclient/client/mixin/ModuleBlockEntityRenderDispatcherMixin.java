@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** RenderBlockEntityEvent (Xray / NoRender block entities). */
+/** RenderBlockEntityEvent for NoRender block-entity filtering. */
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class ModuleBlockEntityRenderDispatcherMixin {
 	@Inject(method = "submit", at = @At("HEAD"), cancellable = true)
