@@ -77,37 +77,6 @@ import com.axell.voidclient.client.meteor.systems.modules.world.PacketMine;
 import com.axell.voidclient.client.meteor.systems.modules.world.SpawnProofer;
 import com.axell.voidclient.client.meteor.systems.modules.world.StashFinder;
 import com.axell.voidclient.client.meteor.systems.modules.world.Timer;
-import com.axell.voidclient.client.meteor.systems.modules.player.AirPlace;
-import com.axell.voidclient.client.meteor.systems.modules.player.AntiAFK;
-import com.axell.voidclient.client.meteor.systems.modules.player.AntiHunger;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoClicker;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoEat;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoFish;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoGap;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoMend;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoReplenish;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoRespawn;
-import com.axell.voidclient.client.meteor.systems.modules.player.AutoTool;
-import com.axell.voidclient.client.meteor.systems.modules.player.BreakDelay;
-import com.axell.voidclient.client.meteor.systems.modules.player.ChestSwap;
-import com.axell.voidclient.client.meteor.systems.modules.player.EXPThrower;
-import com.axell.voidclient.client.meteor.systems.modules.player.FakePlayer;
-import com.axell.voidclient.client.meteor.systems.modules.player.FastUse;
-import com.axell.voidclient.client.meteor.systems.modules.player.GhostHand;
-import com.axell.voidclient.client.meteor.systems.modules.player.InstantRebreak;
-import com.axell.voidclient.client.meteor.systems.modules.player.LiquidInteract;
-import com.axell.voidclient.client.meteor.systems.modules.player.MiddleClickExtra;
-import com.axell.voidclient.client.meteor.systems.modules.player.Multitask;
-import com.axell.voidclient.client.meteor.systems.modules.player.NameProtect;
-import com.axell.voidclient.client.meteor.systems.modules.player.NoInteract;
-import com.axell.voidclient.client.meteor.systems.modules.player.NoMiningTrace;
-import com.axell.voidclient.client.meteor.systems.modules.player.NoRotate;
-import com.axell.voidclient.client.meteor.systems.modules.player.NoStatusEffects;
-import com.axell.voidclient.client.meteor.systems.modules.player.Portals;
-import com.axell.voidclient.client.meteor.systems.modules.player.PotionSaver;
-import com.axell.voidclient.client.meteor.systems.modules.player.Reach;
-import com.axell.voidclient.client.meteor.systems.modules.player.Rotation;
-import com.axell.voidclient.client.meteor.systems.modules.player.SpeedMine;
 import com.axell.voidclient.client.meteor.systems.modules.render.*;
 import com.axell.voidclient.client.meteor.systems.modules.render.blockesp.BlockESP;
 import com.axell.voidclient.client.meteor.systems.modules.render.marker.Marker;
@@ -166,7 +135,6 @@ public class Modules extends System<Modules> {
     /** Every ported module is listed here (one line each), grouped by category like Meteor's Modules. */
     @Override
     public void init() {
-        initPlayer();
         initMovement();
         initWorld();
         initMisc();
@@ -250,40 +218,6 @@ public class Modules extends System<Modules> {
         add(new SpawnProofer());
         add(new StashFinder());
         add(new Timer());
-    }
-
-    private void initPlayer() {
-        add(new AirPlace());
-        add(new AntiAFK());
-        add(new AntiHunger());
-        add(new AutoClicker());
-        add(new AutoEat());
-        add(new AutoFish());
-        add(new AutoGap());
-        add(new AutoMend());
-        add(new AutoReplenish());
-        add(new AutoRespawn());
-        add(new AutoTool());
-        add(new BreakDelay());
-        add(new ChestSwap());
-        add(new EXPThrower());
-        add(new FakePlayer());
-        add(new FastUse());
-        add(new GhostHand());
-        add(new InstantRebreak());
-        add(new LiquidInteract());
-        add(new MiddleClickExtra());
-        add(new Multitask());
-        add(new NameProtect());
-        add(new NoInteract());
-        add(new NoMiningTrace());
-        add(new NoRotate());
-        add(new NoStatusEffects());
-        add(new Portals());
-        add(new PotionSaver());
-        add(new Reach());
-        add(new Rotation());
-        add(new SpeedMine());
     }
 
     private void initRender() {
