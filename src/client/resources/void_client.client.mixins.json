@@ -124,7 +124,6 @@
 		"ModuleSlimeBlockMixin",
 		"ModuleSlotMixin",
 		"ModuleSlowBlocksMixin",
-		"ModuleSoundEngineMixin",
 		"ModuleStringDecomposerMixin",
 		"ModuleTridentItemMixin",
 		"ModuleVec3Mixin",
