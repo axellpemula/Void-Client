@@ -28,7 +28,8 @@ Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`)
 - [x] Movement tidak lagi didaftarkan lewat `Modules.init()` dan command `wasp` dilepas. `HighwayBuilder` memakai lookup null-safe untuk referensi modul yang dinonaktifkan.
 - [ ] Hilangkan fitur port lainnya dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
 - [ ] Rapikan kontrol dan README setelah seluruh fitur port tidak lagi tersedia.
-- [x] Build semua target Minecraft setelah kategori Combat dilepas (GitHub Actions run `50571873792` lulus).
+- [x] Build semua target Minecraft setelah Combat dan Player dilepas (GitHub Actions run `50572233167` lulus).
+- [x] Build semua target Minecraft setelah Movement dilepas dan konsumen langsung dibuat null-safe (GitHub Actions run `50583136521` lulus).
 
 ### Fase 2 — Hapus implementasi fitur port
 
