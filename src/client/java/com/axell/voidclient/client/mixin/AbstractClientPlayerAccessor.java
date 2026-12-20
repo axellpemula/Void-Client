@@ -13,7 +13,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** FakePlayerEntity (PopChams ghosts): borrows the local player's tab entry for the skin. */
+/** FakePlayerEntity borrows the local player's tab entry for the skin. */
 @Mixin(AbstractClientPlayer.class)
 public interface AbstractClientPlayerAccessor {
 	@Accessor("playerInfo")
