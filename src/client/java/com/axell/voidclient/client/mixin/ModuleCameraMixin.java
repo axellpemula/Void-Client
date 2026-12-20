@@ -3,7 +3,6 @@ package com.axell.voidclient.client.mixin;
 import com.axell.voidclient.client.meteor.systems.modules.world.HighwayBuilder;
 import com.axell.voidclient.client.meteor.systems.modules.world.WorldHooks;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.FreeLook;
 import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Camera;
@@ -47,18 +46,15 @@ public abstract class ModuleCameraMixin {
 		detached = true;
 	}
 
-	// Free Look: the camera keeps its own rotation
+	// Highway Builder keeps its own camera rotation while active.
 	//? if >=26.1 {
 	/*@ModifyArg(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"), index = 0)
 	*///?} else {
 	@ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"), index = 0)
 	//?}
-	private float void$freeLookYaw(float yaw) {
-		if (Modules.get() == null) return yaw;
+	private float void$highwayBuilderYaw(float yaw) {
 		HighwayBuilder highwayBuilder = WorldHooks.highwayBuilder();
-		if (highwayBuilder != null) return highwayBuilder.cameraYaw; // Highway Builder: the camera keeps its own rotation
-		FreeLook freeLook = Modules.get().get(FreeLook.class);
-		return freeLook != null && freeLook.isActive() ? freeLook.cameraYaw : yaw;
+		return highwayBuilder != null ? highwayBuilder.cameraYaw : yaw;
 	}
 
 	//? if >=26.1 {
@@ -66,12 +62,9 @@ public abstract class ModuleCameraMixin {
 	*///?} else {
 	@ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"), index = 1)
 	//?}
-	private float void$freeLookPitch(float pitch) {
-		if (Modules.get() == null) return pitch;
+	private float void$highwayBuilderPitch(float pitch) {
 		HighwayBuilder highwayBuilder = WorldHooks.highwayBuilder();
-		if (highwayBuilder != null) return highwayBuilder.cameraPitch; // Highway Builder: the camera keeps its own rotation
-		FreeLook freeLook = Modules.get().get(FreeLook.class);
-		return freeLook != null && freeLook.isActive() ? freeLook.cameraPitch : pitch;
+		return highwayBuilder != null ? highwayBuilder.cameraPitch : pitch;
 	}
 
 	//? if >=26.1 {
