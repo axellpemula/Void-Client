@@ -3,7 +3,6 @@ package com.axell.voidclient.client.mixin;
 import com.axell.voidclient.client.ClientStateSnapshot;
 import com.axell.voidclient.client.meteor.systems.modules.ModuleHooks;
 import com.axell.voidclient.client.meteor.systems.modules.render.NoRender;
-import com.axell.voidclient.client.meteor.systems.modules.render.Xray;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import net.minecraft.client.Minecraft;
@@ -37,7 +36,7 @@ public abstract class LightmapTextureManagerMixin {
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	private void void$applyPureFullbright(LightmapRenderState renderState, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		boolean active = (ClientStateSnapshot.INSTANCE.fullbright || ModuleHooks.isActive(Xray.class)) && mc.level != null; // Xray: full light like Meteor
+		boolean active = ClientStateSnapshot.INSTANCE.fullbright && mc.level != null;
 		if (active) {
 			if (!this.void$wasFullbright || renderState.needsUpdate) {
 				this.void$wasFullbright = true;
@@ -66,7 +65,7 @@ public abstract class LightmapTextureManagerMixin {
 	@Inject(method = "updateLightTexture", at = @At("HEAD"), cancellable = true)
 	private void void$applyPureFullbright(float tickProgress, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		boolean active = (ClientStateSnapshot.INSTANCE.fullbright || ModuleHooks.isActive(Xray.class)) && mc.level != null; // Xray: full light like Meteor
+		boolean active = ClientStateSnapshot.INSTANCE.fullbright && mc.level != null;
 		if (active) {
 			if (!this.void$wasFullbright || this.updateLightTexture) {
 				this.updateLightTexture = false;
