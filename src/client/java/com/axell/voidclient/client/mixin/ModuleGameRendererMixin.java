@@ -9,7 +9,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.phys.HitResult;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
 import com.axell.voidclient.client.meteor.systems.modules.render.Freecam;
-import com.axell.voidclient.client.meteor.systems.modules.render.Zoom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.Entity;
@@ -30,8 +29,7 @@ public abstract class ModuleGameRendererMixin {
 	private void void$renderHands(CallbackInfo ci) {
 		if (Modules.get() == null) return;
 		Freecam freecam = Modules.get().get(Freecam.class);
-		Zoom zoom = Modules.get().get(Zoom.class);
-		if ((freecam != null && !freecam.renderHands()) || (zoom != null && !zoom.renderHands())) ci.cancel();
+		if (freecam != null && !freecam.renderHands()) ci.cancel();
 	}
 
 	//? if <26.1 {

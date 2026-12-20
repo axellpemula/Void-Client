@@ -11,8 +11,6 @@ package com.axell.voidclient.client.meteor.utils.render;
 import com.axell.voidclient.client.compat.GuiCompat;
 import com.axell.voidclient.client.compat.ClientCompat;
 import com.axell.voidclient.client.meteor.renderer.Renderer2D;
-import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.Zoom;
 import com.axell.voidclient.client.meteor.utils.Utils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
@@ -55,8 +53,7 @@ public class NametagUtils {
     }
 
     public static boolean to2D(Vector3d pos, double scale, boolean distanceScaling, boolean allowBehind) {
-        Zoom zoom = Modules.get() == null ? null : Modules.get().get(Zoom.class);
-        NametagUtils.scale = scale * (zoom == null ? 1 : zoom.getScaling());
+        NametagUtils.scale = scale;
         if (distanceScaling) {
             NametagUtils.scale *= getScale(pos);
         }
