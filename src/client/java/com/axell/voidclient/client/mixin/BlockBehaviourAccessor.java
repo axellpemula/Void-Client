@@ -4,7 +4,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** BlockBehaviour#hasCollision for Hole ESP (Meteor: mixin/BlockBehaviourAccessor). */
+/** Access to BlockBehaviour#hasCollision for Void movement and navigation helpers. */
 @Mixin(BlockBehaviour.class)
 public interface BlockBehaviourAccessor {
 	@Accessor("hasCollision")
