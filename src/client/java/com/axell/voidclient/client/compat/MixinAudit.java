@@ -78,7 +78,7 @@ public final class MixinAudit {
 		System.out.println("VOID-AUDIT mixins " + mixins.size());
 
 		int failed = 0;
-		System.out.println("VOID-AUDIT targets " + targets.size() + " sodium=" + OptionalMods.SODIUM + " indigo=" + OptionalMods.INDIGO);
+		System.out.println("VOID-AUDIT targets " + targets.size() + " sodium=" + OptionalMods.SODIUM);
 		for (String target : targets) {
 			try {
 				Class.forName(target, false, MixinAudit.class.getClassLoader());
