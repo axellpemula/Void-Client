@@ -3,7 +3,8 @@
  * Copyright (c) Meteor Development.
  *
  * Modified for Void Client by xVoid Axell, 2026 (GPL-3.0 section 5a).
- * Derived from DisconnectedScreenMixin.java and RenderSystemMixin.java in Meteor Client revision efb676db75.
+ * Original: https://github.com/MeteorDevelopment/meteor-client/blob/efb676db75/src/main/java/meteordevelopment/meteorclient/mixin/DisconnectedScreenMixin.java
+ * Also derived from RenderSystemMixin.java in the same revision.
  * Static helpers for the Misc mixins (code called from mixins lives outside the mixin package).
  */
 
