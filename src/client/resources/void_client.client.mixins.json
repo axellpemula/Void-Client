@@ -162,7 +162,6 @@
 		"ModulePlayerMixin",
 		"ModulePowderSnowBlockMixin",
 		"ModuleScreenEffectRendererMixin",
-		"ModuleScreenMixin",
 		"ModuleServerboundMovePlayerPacketMixin",
 		"ModuleSlimeBlockMixin",
 		"ModuleSlotMixin",
