@@ -4,10 +4,8 @@
 
 package com.axell.voidclient.client.meteor.systems.modules;
 
-import com.axell.voidclient.client.meteor.systems.modules.render.NoRender;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Predicate;
 
 /**
  * Null-safe module lookups for mixins. Render code can run before the module system exists
@@ -27,10 +25,5 @@ public final class ModuleHooks {
 		return module != null && module.isActive();
 	}
 
-	/** {@code ModuleHooks.noRender(NoRender::noFog)}: false while the module system is not ready. */
-	public static boolean noRender(Predicate<NoRender> option) {
-		NoRender noRender = get(NoRender.class);
-		return noRender != null && option.test(noRender);
-	}
 
 }

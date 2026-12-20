@@ -60,14 +60,13 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 		/*mixins.add("ModuleEntityFluidInteractionMixin");
 		*///?}
 
-		// Sodium (NoRender fog); not even listed without Sodium, Mixin would log the missing targets
+		// Sodium fluid color hook; not even listed without Sodium, Mixin would log the missing targets
 		if (OptionalMods.SODIUM) addSodium(mixins);
 		return mixins;
 	}
 
 	private static void addSodium(List<String> mixins) {
 		mixins.add("sodium.SodiumFluidRendererImplDefaultRenderContextMixin");
-		mixins.add("sodium.SodiumWorldRendererMixin");
 	}
 
 	@Override
