@@ -138,8 +138,8 @@ Command bisa dipakai di world **Survival maupun Hardcore tanpa menyalakan cheat*
 muncul di saran (autocomplete) chat dan bisa dipakai di server mana pun — bahkan yang tidak memasang Void Client:
 `bind`, `binds`, `commands`, `disconnect`, `dismount`, `drop`, `enchant`, `ender-chest`, `fake-player`, `fov`,
 `friends`, `give`, `hclip`, `help`, `input`, `inventory`, `locate`, `macro`, `modules`, `name-history`, `nbt`,
-`notebot`, `peek`, `profiles`, `reload`, `reset`, `rotation`, `save-map`, `say`, `server`, `settings`, `spectate`,
-`swarm`, `toggle`, `vclip`, `wasp`, `waypoint`, serta `selfdamage` (`.damage` Meteor) dan `fake-gamemode` (`.gamemode`
+`peek`, `profiles`, `reload`, `reset`, `rotation`, `save-map`, `say`, `server`, `settings`, `spectate`,
+`toggle`, `vclip`, `waypoint`, serta `selfdamage` (`.damage` Meteor) dan `fake-gamemode` (`.gamemode`
 Meteor) — dua nama terakhir diganti supaya tidak bentrok dengan `/vc damage` dan `/vc gamemode` milik Void.
 Contoh: `/vc toggle kill-aura`, `/vc settings nametags` (membuka modul di dashboard), `/vc settings hud`,
 `/vc toggle hud`, `/vc reset hud`, `/vc waypoint add Rumah`. `/vc help <command>` menampilkan penjelasan dan cara pakai
@@ -390,19 +390,12 @@ beserta catatan perubahan; daftar lengkapnya ada di [CREDITS.md](CREDITS.md). Po
 | Movement | Dihapus dari registry. Command `wasp` tidak lagi didaftarkan; beberapa konsumen internal dibuat aman saat modul terkait tidak tersedia. Source menunggu pembersihan dependensi. |
 | Player | Dihapus dari registry pada tahap lanjutan. Command Fake Player juga tidak lagi didaftarkan. Kode sumber menunggu pembersihan dependensi. |
 | World | Dihapus dari registry. Hook terkait World menjaga perilaku vanilla saat modul port tidak tersedia; source menunggu pembersihan mixin dan dependensi. |
-| Misc | Anti Packet Kick, Auto Reconnect, Better Beacons, Better Chat, Book Bot, Inventory Tweaks, Message Aura, Notebot, Notifier, Packet Canceller, Packet Logger, Server Spoof, Sound Blocker, Spam, Swarm |
+| Misc | Dihapus dari registry. Command `notebot` dan `swarm` tidak lagi didaftarkan; hook terkait kembali ke perilaku vanilla. Source menunggu pembersihan mixin dan dependensi. |
 | Render | Better Tab, Better Tooltips (inti), Block ESP, Block Selection, Blur (blur vanilla), Boss Stack, Break Indicators, Breadcrumbs, Camera Tweaks, Chams, City ESP, Entity Owner, ESP (Box / 2D / Glow), Free Look, Freecam, Hand View, Hole ESP, Item Highlight, Item Physics, Light Overlay, Logout Spots, Marker (Cuboid / Sphere 2D), Nametags, No Render, Pop Chams, Time Changer, Tracers, Trail, Trajectories, Tunnel ESP, Void ESP, Wall Hack, Weather Changer, Xray, Zoom |
 
 Modul yang tumpang tindih dengan fitur asli (misalnya Fullbright, Waypoints, Auto Totem, Criticals, Vein Miner, dan Infinity Miner) tetap memakai versi Void.
 
-Better Chat (filter regex, anti spam, anti clear, timestamp, kepala pemain, chat lebih panjang, prefix/suffix, fancy,
-proteksi koordinat, simpan riwayat) berjalan di ketiga versi; pesan Void (`[Void]`) memakai emblem Void sebagai
-kepala, dan tombol *[SEND ANYWAY]* proteksi koordinat langsung mengirim pesan tanpa sistem command Meteor.
-Notebot memutar lagu `.nbs` (Note Block Studio) dan `.txt` dari folder `config/void_client/notebot`: daftar lagu
-(Preview / Play), Pause/Resume, Stop, Align Center, dan lagu acak ada di panel modul pada dashboard. Swarm (host/worker
-lewat socket) bisa di-Start/Stop dari dashboard dan dikendalikan dengan `/vc swarm` (follow/goto/scatter memakai
-Baritone). Macro (`/vc macro`) dan Profile (`/vc profiles`) juga ikut; `/vc waypoint` memakai waypoint Void,
-dan `/vc locate` memindai chunk yang sudah dimuat (dengan Baritone, mode eye of ender juga mengikuti mata yang dilempar).
+Macro (`/vc macro`) dan Profile (`/vc profiles`) masih tersedia; `/vc waypoint` memakai waypoint Void, dan `/vc locate` memindai chunk yang sudah dimuat (dengan Baritone, mode eye of ender juga mengikuti mata yang dilempar).
 ### 🧾 HUD (Meteor)
 
 HUD Meteor ikut di-port dengan ke-16 elemennya: **Text** (dengan preset FPS, TPS, Ping, Speed, Game mode, Durability,
@@ -443,15 +436,14 @@ browser dengan kode perangkat, memakai [MinecraftAuth](https://github.com/RaphiM
 Void Client **tidak membundel Baritone**. Pasang build Baritone api-fabric yang cocok dengan versi Minecraft-mu (fork
 Meteor), dan fitur berikut otomatis aktif:
 
-- Swarm `follow` / `goto` / `scatter` menggunakan Baritone untuk navigasi.
 - **Freecam**: klik kiri (opsi *click-to-path*, bisa wajib klik dua kali) untuk menyuruh Baritone berjalan ke blok atau
   entitas yang dilihat kamera; `#come` berjalan ke posisi kamera Freecam.
 - Koordinat di pesan chat Void bisa diklik untuk menjadikannya tujuan Baritone, dan pesan berprefix Baritone (`#`) tidak
-  diproses Better Chat / Macro.
+  diproses Macro.
 - Halaman **Baritone** di sidebar dashboard berisi seluruh setting Baritone (checkbox, angka, teks, warna, daftar blok
   dan item) dengan tombol simpan ke `settings.txt` Baritone.
 
-Tanpa Baritone, fitur navigasi di atas tidak berjalan; halaman **Baritone** hanya menampilkan petunjuk.
+Tanpa Baritone, fitur navigasi tidak berjalan; halaman **Baritone** hanya menampilkan petunjuk.
 
 Xray, Wall Hack, dan No Render juga bekerja dengan **[Sodium](https://modrinth.com/mod/sodium)** (opsional): mixin
 kompatibilitasnya hanya aktif kalau Sodium terpasang. Dengan shader Iris aktif, blok yang disembunyikan Xray tidak digambar
