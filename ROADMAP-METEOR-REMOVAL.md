@@ -26,7 +26,7 @@ Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`)
 - [x] Combat tidak lagi didaftarkan lewat `Modules.init()`; dokumentasi sementara sudah diperbarui.
 - [ ] Hilangkan fitur port lainnya dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
 - [ ] Rapikan kontrol dan README setelah seluruh fitur port tidak lagi tersedia.
-- [ ] Build semua target Minecraft; perbaiki referensi kompilasi yang hilang.
+- [x] Build semua target Minecraft setelah kategori Combat dilepas (GitHub Actions run `50571873792` lulus).
 
 ### Fase 2 — Hapus implementasi fitur port
 
