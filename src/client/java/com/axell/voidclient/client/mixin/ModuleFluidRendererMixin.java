@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 //?}
 
-// Xray / WallHack on the vanilla fluid renderer (1.21.x LiquidBlockRenderer, 26.1 FluidRenderer). Void: the custom
+// Xray on the vanilla fluid renderer (1.21.x LiquidBlockRenderer, 26.1 FluidRenderer). Void: the custom
 // lava colour of Meteor's Ambience module is not ported (Ambience is not part of Void).
 //? if >=26.1 {
 /*@Mixin(FluidRenderer.class)

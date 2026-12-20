@@ -70,7 +70,7 @@ public class VoidMixinPlugin implements IMixinConfigPlugin {
 		/*mixins.add("ModuleEntityFluidInteractionMixin");
 		*///?}
 
-		// Sodium (Xray / WallHack / NoRender fog); not even listed without Sodium, Mixin would log the missing targets
+		// Sodium (Xray / NoRender fog); not even listed without Sodium, Mixin would log the missing targets
 		if (OptionalMods.SODIUM) addSodium(mixins);
 		if (OptionalMods.INDIGO) addIndigo(mixins);
 		// Baritone (optional soft dependency): Baritone's own classes, Mixin must not see them without Baritone

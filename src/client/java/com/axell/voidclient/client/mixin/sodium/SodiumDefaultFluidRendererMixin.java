@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Xray / WallHack with Sodium: fluid alpha, translucent pass and (1.21.11+) fluid sides next to hidden blocks.
+// Xray with Sodium: fluid alpha, translucent pass and (1.21.11+) fluid sides next to hidden blocks.
 @Mixin(value = DefaultFluidRenderer.class, remap = false)
 public abstract class SodiumDefaultFluidRendererMixin {
 	@Shadow

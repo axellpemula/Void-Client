@@ -20,7 +20,7 @@ public final class OptionalMods {
 	private OptionalMods() {
 	}
 
-	/** True when Iris is installed and a shader pack is active (Xray / WallHack then fall back to opacity 0). */
+	/** True when Iris is installed and a shader pack is active (Xray then falls back to opacity 0). */
 	public static boolean irisShadersInUse() {
 		if (!IRIS || irisFailed) return false;
 		try {

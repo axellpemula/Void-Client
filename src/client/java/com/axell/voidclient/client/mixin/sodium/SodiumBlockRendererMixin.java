@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Xray / WallHack with Sodium: hidden blocks are skipped, see-through blocks get their alpha and the translucent pass.
+// Xray with Sodium: hidden blocks are skipped, see-through blocks get their alpha and the translucent pass.
 @Mixin(value = BlockRenderer.class, remap = false)
 public abstract class SodiumBlockRendererMixin {
 	@Unique

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Xray / WallHack with Sodium: hidden fluids are skipped.
+// Xray with Sodium: hidden fluids are skipped.
 @Mixin(value = FluidRendererImpl.class, remap = false)
 public abstract class SodiumFluidRendererImplMixin {
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)

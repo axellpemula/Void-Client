@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 *///?}
 
-// Xray / WallHack on the vanilla block renderer (used when neither Sodium nor Indigo renders terrain, and for falling
+// Xray on the vanilla block renderer (used when neither Sodium nor Indigo renders terrain, and for falling
 // blocks / pistons / block displays).
 @Mixin(ModelBlockRenderer.class)
 public abstract class ModuleModelBlockRendererMixin {
