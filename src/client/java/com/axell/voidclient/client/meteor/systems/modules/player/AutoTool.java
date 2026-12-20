@@ -16,7 +16,6 @@ import com.axell.voidclient.client.autopilot.AutoPilotController;
 import com.axell.voidclient.client.meteor.systems.modules.Categories;
 import com.axell.voidclient.client.meteor.systems.modules.Module;
 import com.axell.voidclient.client.meteor.systems.modules.Modules;
-import com.axell.voidclient.client.meteor.systems.modules.render.Xray;
 import com.axell.voidclient.client.meteor.utils.Utils;
 import com.axell.voidclient.client.meteor.utils.misc.ListMode;
 import com.axell.voidclient.client.meteor.utils.player.InvUtils;
@@ -37,6 +36,14 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class AutoTool extends Module {
+    private static final List<Block> FORTUNE_ORES = List.of(
+        Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE,
+        Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE, Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE,
+        Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE,
+        Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE,
+        Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.ANCIENT_DEBRIS
+    );
+
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgWhitelist = settings.createGroup("Whitelist");
 
@@ -245,7 +252,7 @@ public class AutoTool extends Module {
 
     private static boolean isFortunable(Block block) {
         if (block == Blocks.ANCIENT_DEBRIS) return false;
-        return Xray.ORES.contains(block) || block instanceof CropBlock;
+        return FORTUNE_ORES.contains(block) || block instanceof CropBlock;
     }
 
     public enum EnchantPreference {
