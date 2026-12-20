@@ -22,7 +22,9 @@ public abstract class ModuleContainerScreenMixin {
 	//?}
 	private void void$itemHighlight(CallbackInfo ci, @Local(argsOnly = true) GuiGraphics graphics, @Local(argsOnly = true) Slot slot) {
 		if (Modules.get() == null) return;
-		int color = Modules.get().get(ItemHighlight.class).getColor(slot.getItem());
+		ItemHighlight itemHighlight = Modules.get().get(ItemHighlight.class);
+		if (itemHighlight == null) return;
+		int color = itemHighlight.getColor(slot.getItem());
 		if (color != -1) graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, color);
 	}
 }

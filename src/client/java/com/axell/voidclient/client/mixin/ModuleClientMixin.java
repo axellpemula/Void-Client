@@ -40,7 +40,7 @@ public abstract class ModuleClientMixin {
 		if (Modules.get() == null) return;
 		Freecam freecam = Modules.get().get(Freecam.class);
 		Entity cameraE = getCameraEntity();
-		if (!freecam.isActive()) {
+		if (freecam == null || !freecam.isActive()) {
 			// Highway Builder: pick with the camera rotation
 			HighwayBuilder highwayBuilder = Modules.get().get(HighwayBuilder.class);
 			if (highwayBuilder == null || !highwayBuilder.startPick(cameraE)) return;

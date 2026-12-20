@@ -42,7 +42,7 @@ public abstract class ModuleCameraMixin {
 	private void void$freecam(CallbackInfo ci, @Local(argsOnly = true) float partialTicks) {
 		if (Modules.get() == null) return;
 		Freecam freecam = Modules.get().get(Freecam.class);
-		if (!freecam.isActive()) return;
+		if (freecam == null || !freecam.isActive()) return;
 
 		setRotation((float) freecam.getYaw(partialTicks), (float) freecam.getPitch(partialTicks));
 		setPosition(freecam.getX(partialTicks), freecam.getY(partialTicks), freecam.getZ(partialTicks));
@@ -54,12 +54,13 @@ public abstract class ModuleCameraMixin {
 	private float void$cameraDistance(float cameraDist) {
 		if (Modules.get() == null) return cameraDist;
 		CameraTweaks cameraTweaks = Modules.get().get(CameraTweaks.class);
-		return cameraTweaks.isActive() ? (float) cameraTweaks.distance : cameraDist;
+		return cameraTweaks != null && cameraTweaks.isActive() ? (float) cameraTweaks.distance : cameraDist;
 	}
 
 	@Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
 	private void void$cameraClip(float cameraDist, CallbackInfoReturnable<Float> cir) {
-		if (Modules.get() != null && Modules.get().get(CameraTweaks.class).clip()) cir.setReturnValue(cameraDist);
+		CameraTweaks cameraTweaks = Modules.get() == null ? null : Modules.get().get(CameraTweaks.class);
+		if (cameraTweaks != null && cameraTweaks.clip()) cir.setReturnValue(cameraDist);
 	}
 
 	// Free Look: the camera keeps its own rotation
@@ -73,7 +74,7 @@ public abstract class ModuleCameraMixin {
 		HighwayBuilder highwayBuilder = WorldHooks.highwayBuilder();
 		if (highwayBuilder != null) return highwayBuilder.cameraYaw; // Highway Builder: the camera keeps its own rotation
 		FreeLook freeLook = Modules.get().get(FreeLook.class);
-		return freeLook.isActive() ? freeLook.cameraYaw : yaw;
+		return freeLook != null && freeLook.isActive() ? freeLook.cameraYaw : yaw;
 	}
 
 	//? if >=26.1 {
@@ -86,7 +87,7 @@ public abstract class ModuleCameraMixin {
 		HighwayBuilder highwayBuilder = WorldHooks.highwayBuilder();
 		if (highwayBuilder != null) return highwayBuilder.cameraPitch; // Highway Builder: the camera keeps its own rotation
 		FreeLook freeLook = Modules.get().get(FreeLook.class);
-		return freeLook.isActive() ? freeLook.cameraPitch : pitch;
+		return freeLook != null && freeLook.isActive() ? freeLook.cameraPitch : pitch;
 	}
 
 	//? if >=26.1 {

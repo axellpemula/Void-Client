@@ -55,8 +55,8 @@ public class NametagUtils {
     }
 
     public static boolean to2D(Vector3d pos, double scale, boolean distanceScaling, boolean allowBehind) {
-        Zoom zoom = Modules.get().get(Zoom.class);
-        NametagUtils.scale = scale * zoom.getScaling();
+        Zoom zoom = Modules.get() == null ? null : Modules.get().get(Zoom.class);
+        NametagUtils.scale = scale * (zoom == null ? 1 : zoom.getScaling());
         if (distanceScaling) {
             NametagUtils.scale *= getScale(pos);
         }

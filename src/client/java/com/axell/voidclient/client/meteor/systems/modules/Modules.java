@@ -8,9 +8,6 @@
 
 package com.axell.voidclient.client.meteor.systems.modules;
 
-import com.axell.voidclient.client.meteor.systems.modules.render.*;
-import com.axell.voidclient.client.meteor.systems.modules.render.blockesp.BlockESP;
-import com.axell.voidclient.client.meteor.systems.modules.render.marker.Marker;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -66,45 +63,6 @@ public class Modules extends System<Modules> {
     /** Every ported module is listed here (one line each), grouped by category like Meteor's Modules. */
     @Override
     public void init() {
-        initRender();
-    }
-
-    private void initRender() {
-        add(new BetterTab());
-        add(new BetterTooltips());
-        add(new BlockESP());
-        add(new BlockSelection());
-        add(new Blur());
-        add(new BossStack());
-        add(new Breadcrumbs());
-        add(new BreakIndicators());
-        add(new CameraTweaks());
-        add(new Chams());
-        add(new CityESP());
-        add(new EntityOwner());
-        add(new ESP());
-        add(new Freecam());
-        add(new FreeLook());
-        add(new HandView());
-        add(new HoleESP());
-        add(new ItemHighlight());
-        add(new ItemPhysics());
-        add(new LightOverlay());
-        add(new LogoutSpots());
-        add(new Marker());
-        add(new Nametags());
-        add(new NoRender());
-        add(new PopChams());
-        add(new TimeChanger());
-        add(new Tracers());
-        add(new Trail());
-        add(new Trajectories());
-        add(new TunnelESP());
-        add(new VoidESP());
-        add(new WallHack());
-        add(new WeatherChanger());
-        add(new Xray());
-        add(new Zoom());
     }
 
     @Override

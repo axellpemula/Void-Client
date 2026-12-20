@@ -28,7 +28,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ModuleGameRendererMixin {
 	@Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
 	private void void$renderHands(CallbackInfo ci) {
-		if (Modules.get() != null && (!Modules.get().get(Freecam.class).renderHands() || !Modules.get().get(Zoom.class).renderHands())) ci.cancel();
+		if (Modules.get() == null) return;
+		Freecam freecam = Modules.get().get(Freecam.class);
+		Zoom zoom = Modules.get().get(Zoom.class);
+		if ((freecam != null && !freecam.renderHands()) || (zoom != null && !zoom.renderHands())) ci.cancel();
 	}
 
 	//? if <26.1 {
@@ -38,7 +41,7 @@ public abstract class ModuleGameRendererMixin {
 		if (Modules.get() == null) return;
 		Freecam freecam = Modules.get().get(Freecam.class);
 		Entity cameraE = Minecraft.getInstance().getCameraEntity();
-		if (!freecam.isActive()) {
+		if (freecam == null || !freecam.isActive()) {
 			// Highway Builder: pick with the camera rotation
 			HighwayBuilder highwayBuilder = Modules.get().get(HighwayBuilder.class);
 			if (highwayBuilder == null || !highwayBuilder.startPick(cameraE)) return;

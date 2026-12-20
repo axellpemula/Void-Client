@@ -19,7 +19,8 @@ public abstract class ModuleGuiMixin {
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	//?}
 	private void void$hideHud(CallbackInfo ci) {
-		if (Modules.get() != null && Modules.get().get(Zoom.class).shouldHideHud()) ci.cancel();
+		Zoom zoom = Modules.get() == null ? null : Modules.get().get(Zoom.class);
+		if (zoom != null && zoom.shouldHideHud()) ci.cancel();
 	}
 
 	// Freecam: keep the crosshair while the camera is detached

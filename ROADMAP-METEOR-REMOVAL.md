@@ -28,6 +28,7 @@ Build baseline GitHub Actions pada commit `94ff1f0` berhasil (run `50571027559`)
 - [x] Movement tidak lagi didaftarkan lewat `Modules.init()` dan command `wasp` dilepas. `HighwayBuilder` dan hook input Sneak memakai lookup null-safe setelah modul Movement dilepas.
 - [x] World tidak lagi didaftarkan lewat `Modules.init()`; dokumentasi untuk Excavator/Stash Finder disesuaikan. Hook terkait sudah memakai lookup null-safe.
 - [x] Misc tidak lagi didaftarkan lewat `Modules.init()`; command `notebot` dan `swarm` dilepas, dokumentasi fitur yang ikut dinonaktifkan diperbarui.
+- [x] Render tidak lagi didaftarkan lewat `Modules.init()`; hook kamera, item, nametag, dan Xray mengabaikan module yang sudah tidak terdaftar.
 - [ ] Hilangkan fitur port lainnya dari pendaftaran dan kontrol tanpa mematikan tab/fitur Void yang masih valid.
 - [ ] Rapikan kontrol dan README setelah seluruh fitur port tidak lagi tersedia.
 - [x] Build semua target Minecraft setelah Combat dan Player dilepas (GitHub Actions run `50572233167` lulus).

@@ -26,7 +26,7 @@ public abstract class ModuleLivingEntityMixin {
 		if ((Object) this != Minecraft.getInstance().player || Modules.get() == null) return hand;
 
 		HandView handView = Modules.get().get(HandView.class);
-		if (handView.isActive()) {
+		if (handView != null && handView.isActive()) {
 			if (handView.swingMode.get() == HandView.SwingMode.None) return hand;
 			return handView.swingMode.get() == HandView.SwingMode.Offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 		}
@@ -39,6 +39,6 @@ public abstract class ModuleLivingEntityMixin {
 		Minecraft mc = Minecraft.getInstance();
 		if ((Object) this != mc.player || Modules.get() == null) return original;
 		HandView handView = Modules.get().get(HandView.class);
-		return handView.isActive() && mc.options.getCameraType().isFirstPerson() ? handView.swingSpeed.get() : original;
+		return handView != null && handView.isActive() && mc.options.getCameraType().isFirstPerson() ? handView.swingSpeed.get() : original;
 	}
 }

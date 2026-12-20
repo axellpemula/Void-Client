@@ -60,7 +60,7 @@ public abstract class ModuleItemInHandRendererMixin {
 	private float void$swingProgress(float attackValue) {
 		if (Modules.get() == null) return attackValue;
 		HandView module = Modules.get().get(HandView.class);
-		if (!module.isActive()) return attackValue;
+		if (module == null || !module.isActive()) return attackValue;
 
 		LocalPlayer player = Minecraft.getInstance().player;
 		InteractionHand hand = Objects.requireNonNullElse(player.swingingArm, InteractionHand.MAIN_HAND);
@@ -72,14 +72,15 @@ public abstract class ModuleItemInHandRendererMixin {
 
 	@ModifyReturnValue(method = "shouldInstantlyReplaceVisibleItem", at = @At("RETURN"))
 	private boolean void$skipSwapAnimation(boolean original) {
-		return original || (Modules.get() != null && Modules.get().get(HandView.class).skipSwapping());
+		HandView handView = Modules.get() == null ? null : Modules.get().get(HandView.class);
+		return original || (handView != null && handView.skipSwapping());
 	}
 
 	@ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 2), index = 0)
 	private float void$equipProgressMainHand(float value) {
 		if (Modules.get() == null) return value;
 		HandView handView = Modules.get().get(HandView.class);
-		if (!handView.isActive()) return value;
+		if (handView == null || !handView.isActive()) return value;
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (handView.swordSlash() && player.getMainHandItem().is(ItemTags.SWORDS)) return value;
 
@@ -111,6 +112,7 @@ public abstract class ModuleItemInHandRendererMixin {
 
 	@Inject(method = "applyEatTransform", at = @At(value = "INVOKE", target = "Ljava/lang/Math;pow(DD)D", shift = At.Shift.BEFORE), cancellable = true)
 	private void void$foodAnimation(PoseStack poseStack, float partialTicks, HumanoidArm arm, ItemStack itemStack, Player player, CallbackInfo ci) {
-		if (Modules.get() != null && Modules.get().get(HandView.class).disableFoodAnimation()) ci.cancel();
+		HandView handView = Modules.get() == null ? null : Modules.get().get(HandView.class);
+		if (handView != null && handView.disableFoodAnimation()) ci.cancel();
 	}
 }

@@ -130,37 +130,36 @@ public class Xray extends Module {
     }
 
     public static int getAlpha(BlockState state, BlockPos pos) {
+        if (Modules.get() == null) return -1;
         WallHack wallHack = Modules.get().get(WallHack.class);
         Xray xray = Modules.get().get(Xray.class);
+        boolean wallHackActive = wallHack != null && wallHack.isActive();
+        boolean xrayActive = xray != null && xray.isActive();
         Block block = state.getBlock();
 
-        if (wallHack.isActive() && wallHack.blocks.get().contains(block)) {
+        if (wallHackActive && wallHack.blocks.get().contains(block)) {
             if (OptionalMods.irisShadersInUse()) return 0;
-
-            int alpha;
-
-            if (xray.isActive()) alpha = xray.opacity.get();
-            else alpha = wallHack.opacity.get();
-
-            return alpha;
-        } else if (xray.isActive() && !wallHack.isActive() && xray.isBlocked(block, pos)) {
-            return (OptionalMods.irisShadersInUse()) ? 0 : xray.opacity.get();
+            return xrayActive ? xray.opacity.get() : wallHack.opacity.get();
+        } else if (xrayActive && !wallHackActive && xray.isBlocked(block, pos)) {
+            return OptionalMods.irisShadersInUse() ? 0 : xray.opacity.get();
         }
 
         return -1;
     }
 
     public static int getFluidAlpha(FluidState state, BlockPos pos) {
+        if (Modules.get() == null) return -1;
         WallHack wallHack = Modules.get().get(WallHack.class);
         Xray xray = Modules.get().get(Xray.class);
+        boolean wallHackActive = wallHack != null && wallHack.isActive();
+        boolean xrayActive = xray != null && xray.isActive();
         Block fluidBlock = state.createLegacyBlock().getBlock();
 
-        if (wallHack.isActive() && wallHack.blocks.get().contains(fluidBlock)) {
+        if (wallHackActive && wallHack.blocks.get().contains(fluidBlock)) {
             if (OptionalMods.irisShadersInUse()) return 0;
-
-            return xray.isActive() ? xray.opacity.get() : wallHack.opacity.get();
-        } else if (xray.isActive() && !wallHack.isActive() && xray.shouldApplyFluidOpacity(state) && xray.isBlocked(fluidBlock, pos)) {
-            return (OptionalMods.irisShadersInUse()) ? 0 : xray.opacity.get();
+            return xrayActive ? xray.opacity.get() : wallHack.opacity.get();
+        } else if (xrayActive && !wallHackActive && xray.shouldApplyFluidOpacity(state) && xray.isBlocked(fluidBlock, pos)) {
+            return OptionalMods.irisShadersInUse() ? 0 : xray.opacity.get();
         }
 
         return -1;

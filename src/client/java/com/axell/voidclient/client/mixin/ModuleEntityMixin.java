@@ -24,13 +24,13 @@ public abstract class ModuleEntityMixin {
 
 		Freecam freecam = Modules.get().get(Freecam.class);
 		FreeLook freeLook = Modules.get().get(FreeLook.class);
-		if (freecam.isActive()) {
+		if (freecam != null && freecam.isActive()) {
 			freecam.changeLookDirection(xo * 0.15, yo * 0.15);
 			ci.cancel();
 		} else if (WorldHooks.highwayBuilder() != null) {
 			WorldHooks.highwayBuilder().changeLookDirection(xo * 0.15, yo * 0.15);
 			ci.cancel();
-		} else if (freeLook.cameraMode()) {
+		} else if (freeLook != null && freeLook.cameraMode()) {
 			freeLook.cameraYaw += (float) (xo / freeLook.sensitivity.get().floatValue());
 			freeLook.cameraPitch += (float) (yo / freeLook.sensitivity.get().floatValue());
 

@@ -141,8 +141,7 @@ muncul di saran (autocomplete) chat dan bisa dipakai di server mana pun — bahk
 `peek`, `profiles`, `reload`, `reset`, `rotation`, `save-map`, `say`, `server`, `settings`, `spectate`,
 `toggle`, `vclip`, `waypoint`, serta `selfdamage` (`.damage` Meteor) dan `fake-gamemode` (`.gamemode`
 Meteor) — dua nama terakhir diganti supaya tidak bentrok dengan `/vc damage` dan `/vc gamemode` milik Void.
-Contoh: `/vc toggle kill-aura`, `/vc settings nametags` (membuka modul di dashboard), `/vc settings hud`,
-`/vc toggle hud`, `/vc reset hud`, `/vc waypoint add Rumah`. `/vc help <command>` menampilkan penjelasan dan cara pakai
+Contoh: `/vc settings hud`, `/vc toggle hud`, `/vc reset hud`, `/vc waypoint add Rumah`. `/vc help <command>` menampilkan penjelasan dan cara pakai
 satu command, dan `/vc fov <angka>` ikut tersimpan di `options.txt` (nilai di luar 30–110 kembali ke bawaan saat game
 dibuka ulang).
 Link chat biasa berisi `/vc ...` (misalnya dari pesan server) tidak langsung dijalankan dan tidak dikirim ke server:
@@ -391,7 +390,7 @@ beserta catatan perubahan; daftar lengkapnya ada di [CREDITS.md](CREDITS.md). Po
 | Player | Dihapus dari registry pada tahap lanjutan. Command Fake Player juga tidak lagi didaftarkan. Kode sumber menunggu pembersihan dependensi. |
 | World | Dihapus dari registry. Hook terkait World menjaga perilaku vanilla saat modul port tidak tersedia; source menunggu pembersihan mixin dan dependensi. |
 | Misc | Dihapus dari registry. Command `notebot` dan `swarm` tidak lagi didaftarkan; hook terkait kembali ke perilaku vanilla. Source menunggu pembersihan mixin dan dependensi. |
-| Render | Better Tab, Better Tooltips (inti), Block ESP, Block Selection, Blur (blur vanilla), Boss Stack, Break Indicators, Breadcrumbs, Camera Tweaks, Chams, City ESP, Entity Owner, ESP (Box / 2D / Glow), Free Look, Freecam, Hand View, Hole ESP, Item Highlight, Item Physics, Light Overlay, Logout Spots, Marker (Cuboid / Sphere 2D), Nametags, No Render, Pop Chams, Time Changer, Tracers, Trail, Trajectories, Tunnel ESP, Void ESP, Wall Hack, Weather Changer, Xray, Zoom |
+| Render | Dihapus dari registry. Mixin yang terkait menampilkan perilaku vanilla jika modulnya tidak tersedia; source menunggu pembersihan. |
 
 Modul yang tumpang tindih dengan fitur asli (misalnya Fullbright, Waypoints, Auto Totem, Criticals, Vein Miner, dan Infinity Miner) tetap memakai versi Void.
 
@@ -436,21 +435,12 @@ browser dengan kode perangkat, memakai [MinecraftAuth](https://github.com/RaphiM
 Void Client **tidak membundel Baritone**. Pasang build Baritone api-fabric yang cocok dengan versi Minecraft-mu (fork
 Meteor), dan fitur berikut otomatis aktif:
 
-- **Freecam**: klik kiri (opsi *click-to-path*, bisa wajib klik dua kali) untuk menyuruh Baritone berjalan ke blok atau
-  entitas yang dilihat kamera; `#come` berjalan ke posisi kamera Freecam.
 - Koordinat di pesan chat Void bisa diklik untuk menjadikannya tujuan Baritone, dan pesan berprefix Baritone (`#`) tidak
   diproses Macro.
 - Halaman **Baritone** di sidebar dashboard berisi seluruh setting Baritone (checkbox, angka, teks, warna, daftar blok
   dan item) dengan tombol simpan ke `settings.txt` Baritone.
 
 Tanpa Baritone, fitur navigasi tidak berjalan; halaman **Baritone** hanya menampilkan petunjuk.
-
-Xray, Wall Hack, dan No Render juga bekerja dengan **[Sodium](https://modrinth.com/mod/sodium)** (opsional): mixin
-kompatibilitasnya hanya aktif kalau Sodium terpasang. Dengan shader Iris aktif, blok yang disembunyikan Xray tidak digambar
-sama sekali (tanpa transparansi).
-
-> ⚠️ Beberapa fitur visual seperti ESP, Tracers, Wall Hack, dan Xray dapat melanggar aturan server multiplayer.
-> Gunakan sesuai aturan server.
 
 ---
 
